@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#4D96FF">
+<meta name="apple-mobile-web-app-title" content="시계 놀이">
+<link rel="apple-touch-icon" href="icon.png">
+<title>곰이의 시계 놀이</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2B2D42;--sub:#8A8FA3;--line:#E8EAF0;--bg:#F6F7FB;--green:#58CC02;--green-d:#46A302;--blue:#1CB0F6;--blue-d:#1899D6;--red:#FF4B4B;--red-d:#E03A3A;--gold:#FFC800;
+ --hr:#FF5A5F;--mn:#3D7BFF;--k:'Jua','Apple SD Gothic Neo',sans-serif;--en:'Fredoka','Jua',sans-serif;--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--k);overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+.screen{position:fixed;top:0;right:0;bottom:0;left:0;display:none;flex-direction:column;padding-top:var(--sat)}
+.screen.on{display:flex;animation:fi .25s}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}}
+.b3{--bc:var(--green);--bd:var(--green-d);display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:58px;border-radius:18px;background:var(--bc);color:#fff;font-size:21px;box-shadow:0 5px 0 var(--bd)}
+.b3:active{transform:translateY(4px);box-shadow:0 1px 0 var(--bd)}
+.b3[disabled]{--bc:#E5E7EE;--bd:#D0D4DE;color:#A9AEBD;pointer-events:none}
+.b3.blue{--bc:var(--blue);--bd:var(--blue-d)}.b3.white{--bc:#fff;--bd:var(--line);color:var(--ink);border:2px solid var(--line)}
+.b3.small{height:48px;font-size:17px;border-radius:15px}
+/* home */
+#home{background:linear-gradient(170deg,#7DD3FC 0%,#A5B4FC 50%,#C4B5FD 100%)}
+.top{display:flex;align-items:center;gap:10px;padding:10px 14px}
+.circ{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.95);display:grid;place-items:center;box-shadow:0 3px 0 rgba(0,0,0,.12);font-size:20px;flex:none}
+.circ:active{transform:translateY(3px)}
+.top h1{flex:1;margin:0;font-weight:400;color:#fff;font-size:24px;text-shadow:0 2px 0 rgba(0,0,0,.12)}
+.stars{background:#fff;border-radius:99px;padding:6px 12px;font-family:var(--en);font-weight:700;color:#E5A800;font-size:18px;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.hero{display:flex;align-items:center;justify-content:center;gap:10px;padding:4px 14px 10px}
+.hero .hc{width:min(36vw,160px);height:min(36vw,160px);flex:none}.hero .hc .clock,.opt .clock{width:100%;height:100%}
+.hero .msg{background:#fff;border-radius:20px;padding:12px 14px;font-size:16px;line-height:1.4;max-width:52vw;box-shadow:0 4px 0 rgba(0,0,0,.08)}
+.list{flex:1;overflow:auto;padding:6px 14px calc(20px + var(--sab));display:grid;gap:12px;align-content:start;max-width:680px;width:100%;margin:0 auto}
+.st{display:flex;align-items:center;gap:14px;background:#fff;border-radius:22px;padding:12px 14px;box-shadow:0 5px 0 rgba(0,0,0,.1);text-align:left;position:relative;animation:pop .45s cubic-bezier(.3,1.6,.5,1) backwards}
+.st:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.1)}
+.st .no{width:54px;height:54px;border-radius:17px;display:grid;place-items:center;color:#fff;font-family:var(--en);font-weight:700;font-size:24px;flex:none;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.st b{display:block;font-weight:400;font-size:19px}.st small{color:var(--sub);font-size:13px}
+.st .ss{margin-left:auto;font-size:16px;white-space:nowrap;letter-spacing:-2px}
+.st.lock{opacity:.55;filter:grayscale(.7)}.st.lock .ss{letter-spacing:0;font-size:22px}
+.st.now{outline:4px solid var(--gold)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+/* play */
+#play{background:#fff}
+.ph{display:flex;align-items:center;gap:12px;padding:12px 16px 6px}
+.pbar{flex:1;height:18px;border-radius:99px;background:#E5E7EE;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--green);border-radius:99px;transition:width .4s cubic-bezier(.3,1.5,.5,1)}
+.x{color:#AFB4C2;font-size:26px;width:36px;height:36px}
+.body{flex:1;overflow-y:auto;padding:4px 16px 12px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.body>*{width:100%;max-width:560px;flex-shrink:0}
+.q{font-size:clamp(21px,5.8vw,27px);text-align:center;line-height:1.3;margin-top:4px}
+.q .t{font-family:var(--en);font-weight:700;color:var(--mn)}
+.hint{font-size:15px;color:var(--sub);text-align:center;line-height:1.4}
+.clockwrap{display:flex;justify-content:center}
+.clock{width:min(78vw,52vh,400px);height:min(78vw,52vh,400px);touch-action:none;overflow:visible;filter:drop-shadow(0 8px 0 rgba(0,0,0,.08))}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.opt{background:#fff;border:2px solid var(--line);border-radius:20px;box-shadow:0 5px 0 var(--line);padding:16px 4px;font-size:clamp(20px,5.6vw,26px);text-align:center}
+.opt:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.opt.right{background:#D7FFB8;border-color:var(--green);box-shadow:0 5px 0 var(--green-d)}
+.opt.wrong{background:#FFDFE0;border-color:var(--red);box-shadow:0 5px 0 var(--red-d);animation:shk .4s}
+.opt .dg{display:block;font-family:var(--en);font-weight:700;font-size:15px;color:var(--sub);margin-top:2px}
+.opt.emo{font-size:40px}
+@keyframes shk{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.tools{display:flex;gap:10px;justify-content:center}
+.tool{background:#fff;border:2px solid var(--line);border-radius:16px;box-shadow:0 4px 0 var(--line);padding:9px 14px;font-size:15px}
+.tool:active{transform:translateY(3px)}
+.digital{font-family:var(--en);font-weight:700;font-size:44px;text-align:center;letter-spacing:2px}
+.digital .h{color:var(--hr)}.digital .m{color:var(--mn)}
+.foot{padding:12px 16px calc(14px + var(--sab));border-top:2px solid var(--line);display:flex;justify-content:center}
+.foot .b3{max-width:560px}
+.sheet{position:fixed;left:0;right:0;bottom:0;padding:18px 18px calc(18px + var(--sab));transform:translateY(110%);transition:transform .32s cubic-bezier(.2,1.2,.4,1);z-index:20}
+.sheet.on{transform:none}.sheet.ok{background:#D7FFB8}.sheet.no{background:#FFDFE0}
+.sheet .in{max-width:560px;margin:0 auto}.sheet h4{margin:0 0 4px;font-weight:400;font-size:24px}.sheet.ok h4{color:#3A8F00}.sheet.no h4{color:#D33}
+.sheet p{margin:0 0 12px;font-size:16px;color:#555}
+.legend{display:flex;gap:14px;justify-content:center;font-size:15px}
+.legend span{display:flex;align-items:center;gap:6px}.legend i{width:26px;height:8px;border-radius:9px;display:inline-block}
+.routine{font-size:64px;text-align:center;line-height:1}
+.fin{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px}
+.fin h2{margin:0;font-weight:400;font-size:34px;color:#FF9600}
+.fin .big{font-size:80px;animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+#fx{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:50;overflow:hidden}
+.cf{position:absolute;width:10px;height:14px;border-radius:2px;animation:fall var(--t) cubic-bezier(.2,.6,.4,1) forwards}
+@keyframes fall{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+.wig{animation:wig .45s}@keyframes wig{25%{transform:rotate(-5deg) scale(1.05)}75%{transform:rotate(5deg) scale(1.05)}}
+</style>
+</head>
+<body>
+<section id="home" class="screen on">
+  <div class="top"><button class="circ" onclick="location.href='index.html'" aria-label="ABC 놀이터로">🔤</button><h1>곰이의 시계 놀이</h1><span class="stars">⭐ <span id="stc">0</span></span></div>
+  <div class="hero"><div class="hc" id="heroClock"></div><div class="msg" id="heroMsg"></div></div>
+  <div class="list" id="list"></div>
+</section>
+<section id="play" class="screen">
+  <div class="ph"><button class="x" id="px">✕</button><div class="pbar"><i id="pf"></i></div><button class="tool" id="psnd" style="padding:6px 10px">🔊</button></div>
+  <div class="body" id="pb"></div>
+  <div class="foot"><button class="b3" id="cta" disabled>확인</button></div>
+  <div class="sheet" id="sh"><div class="in"><h4 id="shh"></h4><p id="shp"></p><button class="b3" id="shb">계속</button></div></div>
+</section>
+<div id="fx"></div>
+<script>
+const $=s=>document.querySelector(s);const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const rnd=a=>a[Math.floor(Math.random()*a.length)];const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let S={stars:{},};try{const v=JSON.parse(localStorage.getItem('gomiClock')||'null');if(v)S=Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem('gomiClock',JSON.stringify(S))}catch(e){}};
+/* ---------- audio ---------- */
+let ctx=null;function unlock(){if(ctx)return;try{const A=window.AudioContext||window.webkitAudioContext;ctx=new A();if(ctx.state==='suspended')ctx.resume()}catch(e){}try{speechSynthesis.getVoices()}catch(e){}}
+function beep(f,d,t=0,type='sine',vol=.15){if(!ctx)return;try{const o=ctx.createOscillator(),g=ctx.createGain(),t0=ctx.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.01);g.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(g);g.connect(ctx.destination);o.start(t0);o.stop(t0+d+.05)}catch(e){}}
+const ding=()=>{beep(880,.15);beep(1320,.25,.08)},buzz=()=>beep(200,.25,0,'square',.05),tick=()=>beep(1800,.03,0,'square',.03),
+  fanfare=()=>[[523,0],[659,.12],[784,.24],[1047,.36]].forEach(([f,t])=>beep(f,.3,t,'triangle',.14));
+function voice(lang){try{const vs=speechSynthesis.getVoices().filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(lang));return vs.find(v=>/Yuna|Sora|Google|Siri|Premium|Enhanced/i.test(v.name))||vs[0]||null}catch(e){return null}}
+function say(t,lang='ko-KR'){return new Promise(res=>{try{if(!('speechSynthesis' in window))return res();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=lang.startsWith('ko')?.95:.85;u.pitch=1.1;
+  const v=voice(lang.slice(0,2));if(v)u.voice=v;let d=false;const f=()=>{if(!d){d=true;res()}};u.onend=f;u.onerror=f;speechSynthesis.speak(u);setTimeout(f,5000)}catch(e){res()}})}
+/* ---------- time words ---------- */
+const HK=['열두','한','두','세','네','다섯','여섯','일곱','여덟','아홉','열','열한','열두'];
+const MK={0:'',5:'오',10:'십',15:'십오',20:'이십',25:'이십오',30:'삼십',35:'삼십오',40:'사십',45:'사십오',50:'오십',55:'오십오'};
+const EN=['twelve','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
+function txt(h,m,ban){return m===0?`${h}시`:(ban&&m===30?`${h}시 반`:`${h}시 ${m}분`)}
+function spk(h,m,ban){return m===0?`${HK[h]} 시`:(ban&&m===30?`${HK[h]} 시 반`:`${HK[h]} 시 ${MK[m]||m} 분`)}
+function eng(h,m){const mm=['',"o five",'ten','fifteen','twenty','twenty-five','thirty','thirty-five','forty','forty-five','fifty','fifty-five'][m/5];return m===0?`It's ${EN[h]} o'clock`:`It's ${EN[h]} ${mm}`}
+function dig(h,m){return `<span class="h">${h}</span>:<span class="m">${String(m).padStart(2,'0')}</span>`}
+/* ---------- clock svg ---------- */
+function Clock(host,o={}){const C={h:o.h||3,m:o.m||0,step:o.step||5,drag:!!o.drag,mins:!!o.mins,ghost:null,onChange:o.onChange,hl:null};
+  const N=200;host.innerHTML=`<svg class="clock" viewBox="-110 -110 220 220"></svg>`;const svg=host.querySelector('svg');
+  function draw(){let s=`<circle r="104" fill="#FFD23F"/><circle r="98" fill="#fff" stroke="#FFB020" stroke-width="3"/>`;
+    for(let i=0;i<60;i++){const a=i*6*Math.PI/180,r1=i%5?90:85,x1=Math.sin(a)*r1,y1=-Math.cos(a)*r1,x2=Math.sin(a)*94,y2=-Math.cos(a)*94;s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${i%5?'#C9CEDB':'#8A8FA3'}" stroke-width="${i%5?1.2:2.6}" stroke-linecap="round"/>`}
+    for(let n=1;n<=12;n++){const a=n*30*Math.PI/180,x=Math.sin(a)*70,y=-Math.cos(a)*70;const hl=C.hl===n;
+      s+=`<g class="num" data-n="${n}">${hl?`<circle cx="${x}" cy="${y}" r="15" fill="#FFE066"/>`:''}<text x="${x}" y="${y+8}" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="${hl?26:22}" fill="#2B2D42">${n}</text></g>`;
+      if(C.mins){const mx=Math.sin(a)*114,my=-Math.cos(a)*114;s+=`<circle cx="${mx}" cy="${my}" r="10" fill="#EAF1FF" stroke="#3D7BFF" stroke-width="1.4"/><text x="${mx}" y="${my+4}" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="10.5" fill="#3D7BFF">${String((n*5)%60).padStart(2,'0')}</text>`}}
+    if(C.ghost){const g=C.ghost;s+=hand(g.h,g.m,true)}
+    s+=hand(C.h,C.m,false)+`<circle r="7" fill="#2B2D42"/><circle r="3" fill="#fff"/>`;svg.innerHTML=s}
+  function hand(h,m,gh){const ha=((h%12)+m/60)*30,ma=m*6,op=gh?'opacity=".28"':'';
+    return `<g ${op}><g transform="rotate(${ma})"><path d="M-4 12 L-3 -80 L0 -86 L3 -80 L4 12Z" fill="#3D7BFF" ${gh?'':'class="hm"'}/><circle cy="-62" r="${C.drag&&!gh?11:0}" fill="#3D7BFF" opacity=".25"/></g>
+      <g transform="rotate(${ha})"><path d="M-6 10 L-5 -48 L0 -56 L5 -48 L6 10Z" fill="#FF5A5F" ${gh?'':'class="hh"'}/><circle cy="-38" r="${C.drag&&!gh?12:0}" fill="#FF5A5F" opacity=".25"/></g></g>`}
+  let which=null,lastM=0;
+  function ang(e){const r=svg.getBoundingClientRect();const x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2);let a=Math.atan2(x,-y)*180/Math.PI;if(a<0)a+=360;return {a,d:Math.hypot(x,y)/(r.width/2)}}
+  svg.addEventListener('pointerdown',e=>{if(!C.drag)return;e.preventDefault();const {a,d}=ang(e);
+    const ma=C.m*6,ha=((C.h%12)+C.m/60)*30;const dm=Math.min(Math.abs(a-ma),360-Math.abs(a-ma)),dh=Math.min(Math.abs(a-ha),360-Math.abs(a-ha));
+    which=(d<.5&&dh<35)?'h':(dm<=dh||d>.62)?'m':'h';try{svg.setPointerCapture(e.pointerId)}catch(_){}move(e)});
+  function move(e){if(!which)return;const {a}=ang(e);
+    if(which==='m'){let m=Math.round(a/6/C.step)*C.step%60;if(m!==C.m){const prev=C.m;if(prev>=45&&m<=15)C.h=C.h%12+1;else if(prev<=15&&m>=45)C.h=(C.h+10)%12+1;C.m=m;tick();draw();C.onChange&&C.onChange(C.h,C.m)}}
+    else{let h=Math.round((a-C.m/2)/30);h=((h%12)+12)%12;if(h===0)h=12;if(h!==C.h){C.h=h;tick();draw();C.onChange&&C.onChange(C.h,C.m)}}}
+  svg.addEventListener('pointermove',e=>{if(which){e.preventDefault();move(e)}});
+  const up=()=>{which=null};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  C.set=(h,m)=>{C.h=h;C.m=m;draw()};C.redraw=draw;C.svg=svg;
+  C.animateTo=async(h,m,ms=900)=>{const t0=C.h*60+C.m;let t1=h*60+m;if(t1<t0)t1+=720;const n=24;for(let i=1;i<=n;i++){const t=t0+(t1-t0)*i/n;let hh=Math.floor(t/60)%12;if(hh===0)hh=12;C.h=hh;C.m=Math.round(t%60);draw();await sleep(ms/n)}C.h=h;C.m=m;draw()};
+  draw();return C}
+/* ---------- fx ---------- */
+function confetti(n=60){const fx=$('#fx'),cols=['#FF7A59','#8B5CF6','#14B8A6','#F59E0B','#1CB0F6','#58CC02'];for(let i=0;i<n;i++){const s=document.createElement('i');s.className='cf';s.style.background=rnd(cols);s.style.left=Math.random()*100+'vw';s.style.top='-20px';
+  s.style.setProperty('--dx',(Math.random()*120-60)+'px');s.style.setProperty('--dy',innerHeight*(.7+Math.random()*.5)+'px');s.style.setProperty('--r',(Math.random()*900-450)+'deg');s.style.setProperty('--t',(1.5+Math.random()*1.3)+'s');fx.appendChild(s);setTimeout(()=>s.remove(),3200)}}
+function wig(el){el.classList.remove('wig');void el.offsetWidth;el.classList.add('wig')}
+/* ---------- stages ---------- */
+const STAGES=[
+ {t:'시계 친구 만나기',d:'짧은 바늘은 시, 긴 바늘은 분',c:'#FF7A59',k:'meet'},
+ {t:'몇 시일까? (정각)',d:'긴 바늘이 12에 있으면 정각!',c:'#FF9F1C',k:'read',step:60,n:6},
+ {t:'시계 만들기 (정각)',d:'바늘을 움직여 시간을 맞춰요',c:'#F59E0B',k:'set',step:60,n:5},
+ {t:'몇 시 반일까? (30분)',d:'긴 바늘이 6에 있으면 30분',c:'#58CC02',k:'read',step:30,n:6,only30:1},
+ {t:'시계 만들기 (30분)',d:'몇 시 30분을 만들어요',c:'#14B8A6',k:'set',step:30,n:5,only30:1},
+ {t:'5분씩 세기',d:'5, 10, 15… 숫자 하나에 5분!',c:'#1CB0F6',k:'count'},
+ {t:'몇 시 몇 분? (5분)',d:'긴 바늘이 가리키는 숫자 × 5',c:'#3D7BFF',k:'read',step:5,n:6,mins:1},
+ {t:'시계 만들기 (5분)',d:'몇 시 몇 분을 만들어요',c:'#8B5CF6',k:'set',step:5,n:5,mins:1},
+ {t:'곰이의 하루',d:'일어나기, 점심, 잠자기는 몇 시?',c:'#E9609F',k:'day',n:5},
+ {t:'시계 챔피언',d:'지금까지 배운 것 모두!',c:'#FFB020',k:'mix',n:8},
+];
+function stars(){return Object.values(S.stars).reduce((a,b)=>a+b,0)}
+function open_(i){return i===0||(S.stars[i-1]||0)>0||S.all}
+function home(){show('home');$('#stc').textContent=stars();const cur=STAGES.findIndex((_,i)=>!(S.stars[i]>0));
+  $('#list').innerHTML=STAGES.map((s,i)=>`<button class="st ${open_(i)?'':'lock'} ${i===cur?'now':''}" data-i="${i}" style="animation-delay:${i*.04}s"><span class="no" style="background:${s.c}">${i+1}</span><span><b>${s.t}</b><small>${s.d}</small></span>
+    <span class="ss">${open_(i)?('⭐'.repeat(S.stars[i]||0)+'☆'.repeat(3-(S.stars[i]||0))):'🔒'}</span></button>`).join('');
+  $('#list').querySelectorAll('.st').forEach(b=>b.onclick=()=>{unlock();const i=+b.dataset.i;if(!open_(i)){buzz();return}start(i)});
+  const now=new Date();let h=now.getHours()%12||12,m=Math.floor(now.getMinutes()/5)*5;Clock($('#heroClock'),{h,m});
+  $('#heroMsg').innerHTML=cur<0?'모든 단계를 끝냈어요! 🏆<br>지금은 <b>'+txt(h,m)+'</b>쯤이에요':`안녕! 나는 곰이야 🐻<br>오늘은 <b>${cur+1}단계</b>를 해 볼까?`;
+  const el=document.querySelector('.st.now');if(el)setTimeout(()=>el.scrollIntoView({block:'center',behavior:'smooth'}),200)}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
+let G=null;
+function setCTA(t,en,fn,cls=''){const b=$('#cta');b.textContent=t;b.disabled=!en;b.className='b3 '+cls;b.onclick=fn||null}
+function prog(f){$('#pf').style.width=Math.max(4,f*100)+'%'}
+function sheet(ok,h,p,next){const s=$('#sh');s.className='sheet '+(ok?'ok':'no');$('#shh').textContent=h;$('#shp').textContent=p||'';const b=$('#shb');b.className='b3 '+(ok?'':'blue');b.textContent=ok?'계속':'다시 해 볼게요';b.onclick=()=>{s.classList.remove('on');next&&next()};setTimeout(()=>s.classList.add('on'),20)}
+$('#px').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}$('#sh').classList.remove('on');G=null;home()};
+function randTime(st,o={}){const h=1+Math.floor(Math.random()*12);let m;if(st===60)m=0;else if(st===30)m=o.only30?30:rnd([0,30]);else m=rnd([0,5,10,15,20,25,30,35,40,45,50,55]);return {h,m}}
+function start(i){const s=STAGES[i];G={i,s,ok:0,tot:0,r:0};show('play');prog(0);$('#psnd').onclick=null;
+  ({meet:Meet,read:Read,set:SetT,count:Count,day:Day,mix:Mix})[s.k](s)}
+function finish(){const g=G;const acc=g.tot?g.ok/g.tot:1,st=acc>=.85?3:acc>=.6?2:1;S.stars[g.i]=Math.max(S.stars[g.i]||0,st);save();prog(1);
+  $('#pb').innerHTML=`<div class="fin"><div class="big">${'⭐'.repeat(st)}</div><h2>${g.i+1}단계 완료!</h2><div style="color:var(--sub)">${g.tot?`${g.tot}문제 중 ${g.ok}개를 한 번에 맞혔어요`:'시계 친구를 만났어요'}</div>${g.i+1<STAGES.length?`<div>다음: <b>${STAGES[g.i+1].t}</b></div>`:''}</div>`;
+  confetti(80);fanfare();say(rnd(['참 잘했어요!','최고예요!','대단해요!']));setCTA(g.i+1<STAGES.length?'다음 단계 ▶':'처음으로',true,()=>{g.i+1<STAGES.length?start(g.i+1):home()});
+  $('#px').style.visibility='visible'}
+/* 1. meet */
+async function Meet(){const pb=$('#pb');let step=0;
+  pb.innerHTML=`<div class="q" id="mq"></div><div class="clockwrap" id="ck"></div><div class="legend"><span><i style="background:var(--hr)"></i>짧은 바늘 = 시</span><span><i style="background:var(--mn)"></i>긴 바늘 = 분</span></div><div class="digital" id="dg"></div><div class="tools"><button class="tool" id="rd">🔊 읽어 줘</button><button class="tool" id="en">🇺🇸 영어로</button></div>`;
+  const C=Clock($('#ck'),{h:3,m:0,step:5,drag:true,mins:false,onChange:(h,m)=>upd(h,m)});
+  function upd(h,m){$('#dg').innerHTML=dig(h,m)+`<div style="font-family:var(--k);font-size:24px;color:var(--ink);letter-spacing:0">${txt(h,m)}</div>`}
+  upd(3,0);$('#rd').onclick=()=>say(spk(C.h,C.m));$('#en').onclick=()=>say(eng(C.h,C.m),'en-US');$('#psnd').onclick=()=>say(spk(C.h,C.m));
+  const steps=[
+    ['시계에는 바늘이 두 개 있어요.<br><span style="color:var(--hr)">짧은 빨간 바늘</span>은 <b>시</b>를 알려줘요.','시계에는 바늘이 두 개 있어요. 짧은 빨간 바늘은 시를 알려줘요.'],
+    ['<span style="color:var(--mn)">긴 파란 바늘</span>은 <b>분</b>을 알려줘요.<br>긴 바늘을 손가락으로 돌려 봐요!','긴 파란 바늘은 분을 알려줘요. 긴 바늘을 손가락으로 돌려 봐요!'],
+    ['긴 바늘이 한 바퀴 돌면<br>짧은 바늘은 숫자 하나만큼 가요 (1시간)','긴 바늘이 한 바퀴 돌면, 짧은 바늘은 숫자 하나만큼 가요.'],
+    ['이제 마음대로 바늘을 움직이고<br>🔊 를 눌러 시간을 들어 봐요!','이제 마음대로 바늘을 움직이고 시간을 들어 봐요!']];
+  async function go(){$('#mq').innerHTML=steps[step][0];prog((step+1)/5);await say(steps[step][1]);if(step===2){await C.animateTo(4,0,2400);say('네 시')}}
+  setCTA('다음',true,()=>{step++;if(step<steps.length)go();else{G.tot=0;finish()}});go()}
+/* 2. read */
+function readRound(s,cb){const pb=$('#pb');let first=true;const {h,m}=randTime(s.step,s);const ban=s.step===30;
+  const ans=txt(h,m,ban);const ds=new Set([ans]);const opts=[{h,m}];
+  const cands=[{h:h%12+1,m},{h:(h+10)%12+1,m},{h:m?(m/5||12):(h+5)%12+1,m:m?((h%12)*5):m},{h,m:m===30?0:(m+30)%60},{h:(h+5)%12+1,m}];
+  for(const c of shuffle(cands)){const t=txt(c.h,c.m,ban);if(!ds.has(t)&&(s.step!==60||c.m===0)&&(!s.only30||c.m===30)&&c.m%5===0){ds.add(t);opts.push(c)}if(opts.length>=3)break}
+  while(opts.length<3){const c=randTime(s.step,s);const t=txt(c.h,c.m,ban);if(!ds.has(t)){ds.add(t);opts.push(c)}}
+  pb.innerHTML=`<div class="q">몇 시${s.step===60?'일까요':' 몇 분일까요'}?</div><div class="clockwrap" id="ck"></div><div class="hint" id="hn">${s.step===60?'긴 바늘이 12에 있으면 정각! 짧은 바늘이 가리키는 숫자를 읽어요':s.step===30?'긴 바늘이 6이면 30분! 짧은 바늘은 두 숫자 사이 — 앞 숫자를 읽어요':'긴 바늘이 가리키는 숫자 × 5 = 분 (바깥 파란 숫자)'}</div>
+    <div class="opts">${shuffle(opts).map(o=>`<button class="opt" data-t="${txt(o.h,o.m,ban)}">${txt(o.h,o.m,ban)}<span class="dg">${o.h}:${String(o.m).padStart(2,'0')}</span></button>`).join('')}</div>`;
+  const C=Clock($('#ck'),{h,m,mins:!!s.mins});setCTA('답을 골라요',false);$('#psnd').onclick=()=>say('몇 시일까요?');
+  pb.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(b.classList.contains('right'))return;
+    if(b.dataset.t===ans){b.classList.add('right');ding();say(spk(h,m,ban));sheet(true,rnd(['정답이에요!','딩동댕!','잘했어요!']),`${ans} (${h}:${String(m).padStart(2,'0')})`,()=>cb(first))}
+    else{first=false;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');buzz();C.hl=h;C.redraw();
+      $('#hn').innerHTML=`💡 짧은 빨간 바늘은 <b>${h}</b>${m?(ban?'과 '+(h%12+1)+' 사이':' 근처'):''}, 긴 파란 바늘은 <b>${m===0?12:m/5}</b>을 가리켜요`;say('다시 봐요. 짧은 바늘이 어디 있나요?')}})}
+function setRound(s,cb){const pb=$('#pb');let first=true;const {h,m}=randTime(s.step,s);const ban=s.step===30;
+  const sh=(h+4)%12+1,sm=s.step===5?rnd([10,20,40]):0;
+  pb.innerHTML=`<div class="q">시계를 <b style="color:var(--mn)">${txt(h,m,ban)}</b>로 맞춰요</div><div class="clockwrap" id="ck"></div><div class="digital" id="dg"></div><div class="hint" id="hn">${s.step===60?'긴 바늘은 12에, 짧은 바늘은 '+h+'에!':'바늘을 손가락으로 잡고 돌려요'}</div>`;
+  const C=Clock($('#ck'),{h:sh,m:sm,step:s.step===60?5:s.step,drag:true,mins:!!s.mins,onChange:(a,b)=>{$('#dg').innerHTML=dig(a,b)}});$('#dg').innerHTML=dig(sh,sm);
+  say(spk(h,m,ban)+'로 맞춰요');$('#psnd').onclick=()=>say(spk(h,m,ban));
+  setCTA('확인',true,()=>{if(C.h===h&&C.m===m){ding();say(spk(h,m,ban));C.ghost=null;C.redraw();setCTA('확인',false);sheet(true,'딱 맞았어요!',txt(h,m),()=>cb(first))}
+    else{buzz();first=false;C.ghost={h,m};C.redraw();
+      const tip=C.m!==m?(m===0?'긴 바늘을 12에 놓아요':`긴 바늘을 ${m/5}에 놓아요`):`짧은 바늘을 ${h}${m?' 근처':''}에 놓아요`;
+      $('#hn').innerHTML='💡 흐린 바늘처럼 맞춰 봐요 — '+tip;say(tip)}})}
+function loopRounds(N,pick){const go=()=>{if(G.r>=N){finish();return}prog(G.r/N);const [fn,s]=pick(G.r);fn(s,ok=>{G.tot++;if(ok)G.ok++;G.r++;go()})};go()}
+function Read(s){loopRounds(s.n,()=>[readRound,s])}
+function SetT(s){loopRounds(s.n,()=>[setRound,s])}
+/* 4. count by 5 */
+function Count(){const pb=$('#pb');let n=0;
+  pb.innerHTML=`<div class="q">숫자를 <b>1부터 차례로</b> 눌러요<br>긴 바늘이 5분씩 가요!</div><div class="clockwrap" id="ck"></div><div class="digital" id="dg">0분</div><div class="hint">숫자 1 = 5분, 2 = 10분, 3 = 15분 …</div>`;
+  const C=Clock($('#ck'),{h:12,m:0,mins:true});C.hl=1;C.redraw();say('숫자 일을 눌러요');
+  C.svg.addEventListener('click',async e=>{const g=e.target.closest('.num');if(!g)return;const k=+g.dataset.n;
+    if(k===n+1){n++;const mm=(n*5)%60;await C.animateTo(n===12?1:12,mm===0?0:mm,300);$('#dg').textContent=(n*5)+'분';ding();say(MK[n*5]||(n===12?'육십':''));C.hl=n<12?n+1:null;C.redraw();prog(n/12);
+      if(n===12){$('#dg').textContent='60분 = 1시간!';await sleep(800);await say('육십 분은 한 시간이에요!');G.tot=0;setCTA('다 했어요 ▶',true,finish)}}
+    else{buzz();wig(g)}});setCTA('숫자를 눌러요',false)}
+/* 5. daily routine */
+const DAY=[['🌅','일어나요',7,0,'아침'],['🍳','아침밥을 먹어요',7,30,'아침'],['🏫','유치원에 가요',9,0,'아침'],['🍚','점심을 먹어요',12,0,'낮'],['🛝','놀이터에서 놀아요',3,0,'오후'],['🍽️','저녁을 먹어요',6,30,'저녁'],['🛁','목욕해요',7,30,'저녁'],['😴','잠을 자요',9,0,'밤']];
+function Day(s){const pb=$('#pb');const items=shuffle(DAY).slice(0,s.n);
+  function round(){if(G.r>=items.length){finish();return}prog(G.r/items.length);let first=true;const it=items[G.r];
+    const others=shuffle(DAY.filter(d=>d!==it&&!(d[2]===it[2]&&d[3]===it[3]))).slice(0,2);const opts=shuffle([it,...others]);
+    pb.innerHTML=`<div class="routine">${it[0]}</div><div class="q">곰이는 <b>${it[4]} ${txt(it[2],it[3],true)}</b>에<br>${it[1]}. 어떤 시계일까요?</div><div class="opts" id="dop">${opts.map((o,i)=>`<button class="opt" data-i="${i}" style="padding:6px"><div id="dc${i}"></div></button>`).join('')}</div>`;
+    opts.forEach((o,i)=>{const C=Clock($('#dc'+i),{h:o[2],m:o[3]});C.svg.style.width='100%';C.svg.style.height='auto'});
+    say(`곰이는 ${it[4]} ${spk(it[2],it[3],true)}에 ${it[1]}`);$('#psnd').onclick=()=>say(`${it[4]} ${spk(it[2],it[3],true)}`);setCTA('시계를 골라요',false);
+    pb.querySelectorAll('#dop .opt').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.i];if(o===it){b.classList.add('right');ding();G.tot++;if(first)G.ok++;sheet(true,'맞아요!',`${it[0]} ${it[1]} — ${txt(it[2],it[3],true)}`,()=>{G.r++;round()})}
+      else{first=false;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');buzz();say(`이 시계는 ${spk(o[2],o[3],true)}예요`)}})}
+  round()}
+/* 6. mix */
+function Mix(s){const kinds=shuffle(['r60','r30','r5','s30','s5','r5','s60','r30']);
+  loopRounds(s.n,i=>{const k=kinds[i%kinds.length];const st={r60:60,r30:30,r5:5,s30:30,s5:5,s60:60}[k];return [k[0]==='r'?readRound:setRound,{step:st,mins:st===5?1:0,only30:k[1]==='3'}]})}
+document.addEventListener('click',unlock,{once:true});
+if(location.hash==='#all'){S.all=1}
+home();
+if(location.hash.startsWith('#qa-')){const i=+location.hash.slice(4);S.all=1;start(i)}
+</script>
+</body>
+</html>
