@@ -109,6 +109,12 @@ let ctx=null;function unlock(){if(ctx)return;try{const A=window.AudioContext||wi
 function beep(f,d,t=0,type='sine',vol=.15){if(!ctx)return;try{const o=ctx.createOscillator(),g=ctx.createGain(),t0=ctx.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.01);g.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(g);g.connect(ctx.destination);o.start(t0);o.stop(t0+d+.05)}catch(e){}}
 const ding=()=>{beep(880,.15);beep(1320,.25,.08)},buzz=()=>beep(200,.25,0,'square',.05),tick=()=>beep(1800,.03,0,'square',.03),
   fanfare=()=>[[523,0],[659,.12],[784,.24],[1047,.36]].forEach(([f,t])=>beep(f,.3,t,'triangle',.14));
+const CB={};async function loadClip(n){if(CB[n])return CB[n];if(!ctx)unlock();try{const r=await fetch('clock_audio/'+n+'.mp3');const ab=await r.arrayBuffer();CB[n]=await new Promise((ok,no)=>{const p=ctx.decodeAudioData(ab,ok,no);if(p&&p.catch)p.catch(no)})}catch(e){CB[n]=null}return CB[n]}
+let curSrc=null;function stopClip(){try{curSrc&&curSrc.stop()}catch(e){}curSrc=null}
+async function clip(n){if(!ctx)return;const b=await loadClip(n);if(!b)return;stopClip();return new Promise(res=>{const s=ctx.createBufferSource();s.buffer=b;s.connect(ctx.destination);curSrc=s;s.onended=res;s.start(0);setTimeout(res,(b.duration+.3)*1000)})}
+async function clips(...ns){for(const n of ns){await clip(n);await sleep(120)}}
+const T=(h,m)=>'r_'+h+'_'+m,Mk=(h,m)=>'s_'+h+'_'+m;
+function preload(list){list.forEach(n=>loadClip(n))}
 function voice(lang){try{const vs=speechSynthesis.getVoices().filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(lang));return vs.find(v=>/Yuna|Sora|Google|Siri|Premium|Enhanced/i.test(v.name))||vs[0]||null}catch(e){return null}}
 function say(t,lang='ko-KR'){return new Promise(res=>{try{if(!('speechSynthesis' in window))return res();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=lang.startsWith('ko')?.95:.85;u.pitch=1.1;
   const v=voice(lang.slice(0,2));if(v)u.voice=v;let d=false;const f=()=>{if(!d){d=true;res()}};u.onend=f;u.onerror=f;speechSynthesis.speak(u);setTimeout(f,5000)}catch(e){res()}})}
@@ -168,7 +174,7 @@ function open_(i){return i===0||(S.stars[i-1]||0)>0||S.all}
 function home(){show('home');$('#stc').textContent=stars();const cur=STAGES.findIndex((_,i)=>!(S.stars[i]>0));
   $('#list').innerHTML=STAGES.map((s,i)=>`<button class="st ${open_(i)?'':'lock'} ${i===cur?'now':''}" data-i="${i}" style="animation-delay:${i*.04}s"><span class="no" style="background:${s.c}">${i+1}</span><span><b>${s.t}</b><small>${s.d}</small></span>
     <span class="ss">${open_(i)?('⭐'.repeat(S.stars[i]||0)+'☆'.repeat(3-(S.stars[i]||0))):'🔒'}</span></button>`).join('');
-  $('#list').querySelectorAll('.st').forEach(b=>b.onclick=()=>{unlock();const i=+b.dataset.i;if(!open_(i)){buzz();return}start(i)});
+  $('#list').querySelectorAll('.st').forEach(b=>b.onclick=()=>{unlock();stopClip();const i=+b.dataset.i;if(!open_(i)){buzz();return}start(i)});
   const now=new Date();let h=now.getHours()%12||12,m=Math.floor(now.getMinutes()/5)*5;Clock($('#heroClock'),{h,m});
   $('#heroMsg').innerHTML=cur<0?'모든 단계를 끝냈어요! 🏆<br>지금은 <b>'+txt(h,m)+'</b>쯤이에요':`안녕! 나는 곰이야 🐻<br>오늘은 <b>${cur+1}단계</b>를 해 볼까?`;
   const el=document.querySelector('.st.now');if(el)setTimeout(()=>el.scrollIntoView({block:'center',behavior:'smooth'}),200)}
@@ -177,26 +183,26 @@ let G=null;
 function setCTA(t,en,fn,cls=''){const b=$('#cta');b.textContent=t;b.disabled=!en;b.className='b3 '+cls;b.onclick=fn||null}
 function prog(f){$('#pf').style.width=Math.max(4,f*100)+'%'}
 function sheet(ok,h,p,next){const s=$('#sh');s.className='sheet '+(ok?'ok':'no');$('#shh').textContent=h;$('#shp').textContent=p||'';const b=$('#shb');b.className='b3 '+(ok?'':'blue');b.textContent=ok?'계속':'다시 해 볼게요';b.onclick=()=>{s.classList.remove('on');next&&next()};setTimeout(()=>s.classList.add('on'),20)}
-$('#px').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}$('#sh').classList.remove('on');G=null;home()};
+$('#px').onclick=()=>{stopClip();$('#sh').classList.remove('on');G=null;home()};
 function randTime(st,o={}){const h=1+Math.floor(Math.random()*12);let m;if(st===60)m=0;else if(st===30)m=o.only30?30:rnd([0,30]);else m=rnd([0,5,10,15,20,25,30,35,40,45,50,55]);return {h,m}}
 function start(i){const s=STAGES[i];G={i,s,ok:0,tot:0,r:0};show('play');prog(0);$('#psnd').onclick=null;
   ({meet:Meet,read:Read,set:SetT,count:Count,day:Day,mix:Mix})[s.k](s)}
 function finish(){const g=G;const acc=g.tot?g.ok/g.tot:1,st=acc>=.85?3:acc>=.6?2:1;S.stars[g.i]=Math.max(S.stars[g.i]||0,st);save();prog(1);
   $('#pb').innerHTML=`<div class="fin"><div class="big">${'⭐'.repeat(st)}</div><h2>${g.i+1}단계 완료!</h2><div style="color:var(--sub)">${g.tot?`${g.tot}문제 중 ${g.ok}개를 한 번에 맞혔어요`:'시계 친구를 만났어요'}</div>${g.i+1<STAGES.length?`<div>다음: <b>${STAGES[g.i+1].t}</b></div>`:''}</div>`;
-  confetti(80);fanfare();say(rnd(['참 잘했어요!','최고예요!','대단해요!']));setCTA(g.i+1<STAGES.length?'다음 단계 ▶':'처음으로',true,()=>{g.i+1<STAGES.length?start(g.i+1):home()});
+  confetti(80);fanfare();setTimeout(()=>clip('c_stage'),600);setCTA(g.i+1<STAGES.length?'다음 단계 ▶':'처음으로',true,()=>{g.i+1<STAGES.length?start(g.i+1):home()});
   $('#px').style.visibility='visible'}
 /* 1. meet */
 async function Meet(){const pb=$('#pb');let step=0;
-  pb.innerHTML=`<div class="q" id="mq"></div><div class="clockwrap" id="ck"></div><div class="legend"><span><i style="background:var(--hr)"></i>짧은 바늘 = 시</span><span><i style="background:var(--mn)"></i>긴 바늘 = 분</span></div><div class="digital" id="dg"></div><div class="tools"><button class="tool" id="rd">🔊 읽어 줘</button><button class="tool" id="en">🇺🇸 영어로</button></div>`;
+  pb.innerHTML=`<div class="q" id="mq"></div><div class="clockwrap" id="ck"></div><div class="legend"><span><i style="background:var(--hr)"></i>짧은 바늘 = 시</span><span><i style="background:var(--mn)"></i>긴 바늘 = 분</span></div><div class="digital" id="dg"></div><div class="tools"><button class="tool" id="rd">🔊 시간 듣기</button></div>`;
   const C=Clock($('#ck'),{h:3,m:0,step:5,drag:true,mins:false,onChange:(h,m)=>upd(h,m)});
   function upd(h,m){$('#dg').innerHTML=dig(h,m)+`<div style="font-family:var(--k);font-size:24px;color:var(--ink);letter-spacing:0">${txt(h,m)}</div>`}
-  upd(3,0);$('#rd').onclick=()=>say(spk(C.h,C.m));$('#en').onclick=()=>say(eng(C.h,C.m),'en-US');$('#psnd').onclick=()=>say(spk(C.h,C.m));
+  upd(3,0);$('#rd').onclick=()=>clip(T(C.h,C.m));$('#psnd').onclick=()=>clip(T(C.h,C.m));
   const steps=[
     ['시계에는 바늘이 두 개 있어요.<br><span style="color:var(--hr)">짧은 빨간 바늘</span>은 <b>시</b>를 알려줘요.','시계에는 바늘이 두 개 있어요. 짧은 빨간 바늘은 시를 알려줘요.'],
     ['<span style="color:var(--mn)">긴 파란 바늘</span>은 <b>분</b>을 알려줘요.<br>긴 바늘을 손가락으로 돌려 봐요!','긴 파란 바늘은 분을 알려줘요. 긴 바늘을 손가락으로 돌려 봐요!'],
     ['긴 바늘이 한 바퀴 돌면<br>짧은 바늘은 숫자 하나만큼 가요 (1시간)','긴 바늘이 한 바퀴 돌면, 짧은 바늘은 숫자 하나만큼 가요.'],
     ['이제 마음대로 바늘을 움직이고<br>🔊 를 눌러 시간을 들어 봐요!','이제 마음대로 바늘을 움직이고 시간을 들어 봐요!']];
-  async function go(){$('#mq').innerHTML=steps[step][0];prog((step+1)/5);await say(steps[step][1]);if(step===2){await C.animateTo(4,0,2400);say('네 시')}}
+  async function go(){$('#mq').innerHTML=steps[step][0];prog((step+1)/5);await clip('c_m'+(step+1));if(step===2){await C.animateTo(4,0,2400);clip(T(4,0))}}
   setCTA('다음',true,()=>{step++;if(step<steps.length)go();else{G.tot=0;finish()}});go()}
 /* 2. read */
 function readRound(s,cb){const pb=$('#pb');let first=true;const {h,m}=randTime(s.step,s);const ban=s.step===30;
@@ -206,46 +212,46 @@ function readRound(s,cb){const pb=$('#pb');let first=true;const {h,m}=randTime(s
   while(opts.length<3){const c=randTime(s.step,s);const t=txt(c.h,c.m,ban);if(!ds.has(t)){ds.add(t);opts.push(c)}}
   pb.innerHTML=`<div class="q">몇 시${s.step===60?'일까요':' 몇 분일까요'}?</div><div class="clockwrap" id="ck"></div><div class="hint" id="hn">${s.step===60?'긴 바늘이 12에 있으면 정각! 짧은 바늘이 가리키는 숫자를 읽어요':s.step===30?'긴 바늘이 6이면 30분! 짧은 바늘은 두 숫자 사이 — 앞 숫자를 읽어요':'긴 바늘이 가리키는 숫자 × 5 = 분 (바깥 파란 숫자)'}</div>
     <div class="opts">${shuffle(opts).map(o=>`<button class="opt" data-t="${txt(o.h,o.m,ban)}">${txt(o.h,o.m,ban)}<span class="dg">${o.h}:${String(o.m).padStart(2,'0')}</span></button>`).join('')}</div>`;
-  const C=Clock($('#ck'),{h,m,mins:!!s.mins});setCTA('답을 골라요',false);$('#psnd').onclick=()=>say('몇 시일까요?');
+  const C=Clock($('#ck'),{h,m,mins:!!s.mins});setCTA('답을 골라요',false);$('#psnd').onclick=()=>clip('c_what');preload([T(h,m),'c_right','c_wrong']);G.firstQ=G.firstQ||0;(async()=>{await clip('c_what');if(!G.hinted){G.hinted=1;await sleep(200);await clip(s.step===60?'c_h60':s.step===30?'c_h30':'c_h5')}})();
   pb.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(b.classList.contains('right'))return;
-    if(b.dataset.t===ans){b.classList.add('right');ding();say(spk(h,m,ban));sheet(true,rnd(['정답이에요!','딩동댕!','잘했어요!']),`${ans} (${h}:${String(m).padStart(2,'0')})`,()=>cb(first))}
+    if(b.dataset.t===ans){b.classList.add('right');ding();clip(T(h,m));sheet(true,rnd(['정답이에요!','딩동댕!','잘했어요!']),`${ans} (${h}:${String(m).padStart(2,'0')})`,()=>cb(first))}
     else{first=false;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');buzz();C.hl=h;C.redraw();
-      $('#hn').innerHTML=`💡 짧은 빨간 바늘은 <b>${h}</b>${m?(ban?'과 '+(h%12+1)+' 사이':' 근처'):''}, 긴 파란 바늘은 <b>${m===0?12:m/5}</b>을 가리켜요`;say('다시 봐요. 짧은 바늘이 어디 있나요?')}})}
+      $('#hn').innerHTML=`💡 짧은 빨간 바늘은 <b>${h}</b>${m?(ban?'과 '+(h%12+1)+' 사이':' 근처'):''}, 긴 파란 바늘은 <b>${m===0?12:m/5}</b>을 가리켜요`;clip('c_wrong')}})}
 function setRound(s,cb){const pb=$('#pb');let first=true;const {h,m}=randTime(s.step,s);const ban=s.step===30;
   const sh=(h+4)%12+1,sm=s.step===5?rnd([10,20,40]):0;
   pb.innerHTML=`<div class="q">시계를 <b style="color:var(--mn)">${txt(h,m,ban)}</b>로 맞춰요</div><div class="clockwrap" id="ck"></div><div class="digital" id="dg"></div><div class="hint" id="hn">${s.step===60?'긴 바늘은 12에, 짧은 바늘은 '+h+'에!':'바늘을 손가락으로 잡고 돌려요'}</div>`;
   const C=Clock($('#ck'),{h:sh,m:sm,step:s.step===60?5:s.step,drag:true,mins:!!s.mins,onChange:(a,b)=>{$('#dg').innerHTML=dig(a,b)}});$('#dg').innerHTML=dig(sh,sm);
-  say(spk(h,m,ban)+'로 맞춰요');$('#psnd').onclick=()=>say(spk(h,m,ban));
-  setCTA('확인',true,()=>{if(C.h===h&&C.m===m){ding();say(spk(h,m,ban));C.ghost=null;C.redraw();setCTA('확인',false);sheet(true,'딱 맞았어요!',txt(h,m),()=>cb(first))}
+  clip(Mk(h,m));preload([T(h,m),'c_match','c_ghost','tl_'+(m?m/5:12),'ts_'+h]);$('#psnd').onclick=()=>clip(Mk(h,m));
+  setCTA('확인',true,()=>{if(C.h===h&&C.m===m){ding();clips('c_match',T(h,m));C.ghost=null;C.redraw();setCTA('확인',false);sheet(true,'딱 맞았어요!',txt(h,m),()=>cb(first))}
     else{buzz();first=false;C.ghost={h,m};C.redraw();
       const tip=C.m!==m?(m===0?'긴 바늘을 12에 놓아요':`긴 바늘을 ${m/5}에 놓아요`):`짧은 바늘을 ${h}${m?' 근처':''}에 놓아요`;
-      $('#hn').innerHTML='💡 흐린 바늘처럼 맞춰 봐요 — '+tip;say(tip)}})}
+      $('#hn').innerHTML='💡 흐린 바늘처럼 맞춰 봐요 — '+tip;clip(C.m!==m?'tl_'+(m?m/5:12):'ts_'+h)}})}
 function loopRounds(N,pick){const go=()=>{if(G.r>=N){finish();return}prog(G.r/N);const [fn,s]=pick(G.r);fn(s,ok=>{G.tot++;if(ok)G.ok++;G.r++;go()})};go()}
 function Read(s){loopRounds(s.n,()=>[readRound,s])}
 function SetT(s){loopRounds(s.n,()=>[setRound,s])}
 /* 4. count by 5 */
 function Count(){const pb=$('#pb');let n=0;
   pb.innerHTML=`<div class="q">숫자를 <b>1부터 차례로</b> 눌러요<br>긴 바늘이 5분씩 가요!</div><div class="clockwrap" id="ck"></div><div class="digital" id="dg">0분</div><div class="hint">숫자 1 = 5분, 2 = 10분, 3 = 15분 …</div>`;
-  const C=Clock($('#ck'),{h:12,m:0,mins:true});C.hl=1;C.redraw();say('숫자 일을 눌러요');
+  const C=Clock($('#ck'),{h:12,m:0,mins:true});C.hl=1;C.redraw();clip('c_count');preload(Array.from({length:12},(_,i)=>'n_'+(i+1)*5));
   C.svg.addEventListener('click',async e=>{const g=e.target.closest('.num');if(!g)return;const k=+g.dataset.n;
-    if(k===n+1){n++;const mm=(n*5)%60;await C.animateTo(n===12?1:12,mm===0?0:mm,300);$('#dg').textContent=(n*5)+'분';ding();say(MK[n*5]||(n===12?'육십':''));C.hl=n<12?n+1:null;C.redraw();prog(n/12);
-      if(n===12){$('#dg').textContent='60분 = 1시간!';await sleep(800);await say('육십 분은 한 시간이에요!');G.tot=0;setCTA('다 했어요 ▶',true,finish)}}
+    if(k===n+1){n++;const mm=(n*5)%60;await C.animateTo(n===12?1:12,mm===0?0:mm,300);$('#dg').textContent=(n*5)+'분';ding();clip('n_'+n*5);C.hl=n<12?n+1:null;C.redraw();prog(n/12);
+      if(n===12){$('#dg').textContent='60분 = 1시간!';await sleep(800);await clip('c_hour');G.tot=0;setCTA('다 했어요 ▶',true,finish)}}
     else{buzz();wig(g)}});setCTA('숫자를 눌러요',false)}
 /* 5. daily routine */
-const DAY=[['🌅','일어나요',7,0,'아침'],['🍳','아침밥을 먹어요',7,30,'아침'],['🏫','유치원에 가요',9,0,'아침'],['🍚','점심을 먹어요',12,0,'낮'],['🛝','놀이터에서 놀아요',3,0,'오후'],['🍽️','저녁을 먹어요',6,30,'저녁'],['🛁','목욕해요',7,30,'저녁'],['😴','잠을 자요',9,0,'밤']];
+const DAY=[['🌅','일어나요',7,0,'아침','wake'],['🍳','아침밥을 먹어요',7,30,'아침','breakfast'],['🏫','유치원에 가요',9,0,'아침','school'],['🍚','점심을 먹어요',12,0,'낮','lunch'],['🛝','놀이터에서 놀아요',3,0,'오후','play'],['🍽️','저녁을 먹어요',6,30,'저녁','dinner'],['🛁','목욕해요',7,30,'저녁','bath'],['😴','잠을 자요',9,0,'밤','sleep']];
 function Day(s){const pb=$('#pb');const items=shuffle(DAY).slice(0,s.n);
   function round(){if(G.r>=items.length){finish();return}prog(G.r/items.length);let first=true;const it=items[G.r];
     const others=shuffle(DAY.filter(d=>d!==it&&!(d[2]===it[2]&&d[3]===it[3]))).slice(0,2);const opts=shuffle([it,...others]);
     pb.innerHTML=`<div class="routine">${it[0]}</div><div class="q">곰이는 <b>${it[4]} ${txt(it[2],it[3],true)}</b>에<br>${it[1]}. 어떤 시계일까요?</div><div class="opts" id="dop">${opts.map((o,i)=>`<button class="opt" data-i="${i}" style="padding:6px"><div id="dc${i}"></div></button>`).join('')}</div>`;
     opts.forEach((o,i)=>{const C=Clock($('#dc'+i),{h:o[2],m:o[3]});C.svg.style.width='100%';C.svg.style.height='auto'});
-    say(`곰이는 ${it[4]} ${spk(it[2],it[3],true)}에 ${it[1]}`);$('#psnd').onclick=()=>say(`${it[4]} ${spk(it[2],it[3],true)}`);setCTA('시계를 골라요',false);
-    pb.querySelectorAll('#dop .opt').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.i];if(o===it){b.classList.add('right');ding();G.tot++;if(first)G.ok++;sheet(true,'맞아요!',`${it[0]} ${it[1]} — ${txt(it[2],it[3],true)}`,()=>{G.r++;round()})}
-      else{first=false;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');buzz();say(`이 시계는 ${spk(o[2],o[3],true)}예요`)}})}
+    clips('c_d_'+it[5],'c_which');$('#psnd').onclick=()=>clip('c_d_'+it[5]);setCTA('시계를 골라요',false);
+    pb.querySelectorAll('#dop .opt').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.i];if(o===it){b.classList.add('right');ding();clip('c_right');G.tot++;if(first)G.ok++;sheet(true,'맞아요!',`${it[0]} ${it[1]} — ${txt(it[2],it[3],true)}`,()=>{G.r++;round()})}
+      else{first=false;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');buzz();clip(T(o[2],o[3]))}})}
   round()}
 /* 6. mix */
 function Mix(s){const kinds=shuffle(['r60','r30','r5','s30','s5','r5','s60','r30']);
   loopRounds(s.n,i=>{const k=kinds[i%kinds.length];const st={r60:60,r30:30,r5:5,s30:30,s5:5,s60:60}[k];return [k[0]==='r'?readRound:setRound,{step:st,mins:st===5?1:0,only30:k[1]==='3'}]})}
-document.addEventListener('click',unlock,{once:true});
+document.addEventListener('click',()=>{const f=!ctx;unlock();if(f&&!G)clip('c_hello')},{once:true});
 if(location.hash==='#all'){S.all=1}
 home();
 if(location.hash.startsWith('#qa-')){const i=+location.hash.slice(4);S.all=1;start(i)}
