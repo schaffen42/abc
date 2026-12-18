@@ -639,7 +639,61 @@ img.game-art{object-fit:cover;object-position:center 47%}
 .ar .acall .msg{color:#254344;background:#fffbee;border:1px solid rgba(37,67,68,.26);border-radius:14px;padding:7px 11px;text-shadow:none;box-shadow:0 3px 0 rgba(37,67,68,.16)}
 
 </style>
-</head>
+<style>#splash.night,.night{background:linear-gradient(180deg,#121b54,#344baf 37%,#957cdc 60%,#ffb790 72%);color:white;overflow:hidden;isolation:isolate}
+.coast,.tower,.moon,.skiff{position:absolute;pointer-events:none}
+.coast{inset:0;width:100%;height:100%;z-index:-2}
+.tower{right:0;bottom:30%;width:min(28%,33vh);overflow:visible;z-index:-1}
+.moon{width:min(12vw,12vh);aspect-ratio:1;left:10%;top:17%;border-radius:50%;box-shadow:-1.6vmin 1.7vmin #fff6bd;transform:rotate(-16deg);filter:drop-shadow(0 0 17px #fff6bd99);z-index:-1}
+.skiff{width:min(64vw,43vh);bottom:25%;left:50%;transform:translateX(-50%);animation:bobSea 4s ease-in-out infinite}
+.skiff .gim{position:absolute;width:69%;height:230%;left:15%;bottom:72%}
+.skiff svg{display:block;width:100%;position:relative}
+@keyframes bobSea{50%{transform:translate(-50%,-5%) rotate(3deg)}}
+#splash.night{padding:calc(var(--sat) + 5vh) 18px calc(var(--sab) + 4vh)}
+.night .logo .abc{font-size:min(23vw,13vh);letter-spacing:.01em;-webkit-text-stroke:2px #fff;text-shadow:0 6px #233171,0 8px 14px #19204c}
+.abc span:first-child{color:#ff8c77}.abc span:nth-child(2){color:#ffd45d}.abc span:last-child{color:#69e2da}
+.night .logo .ko{font-size:min(7vw,4.5vh);margin-top:1.8vh}
+.goldBtn{padding:0 26px;border-radius:40px;font:inherit;font-size:21px;height:56px;background:linear-gradient(#ffe988,#ffca37);color:#322456;box-shadow:inset 0 3px #fff5b1,0 6px #df8427,0 10px 24px #17225e50}
+.goldBtn:active,.vCard:active,.voyLink:active{transform:translateY(4px)}
+.splash-cta{text-align:center}.splash-cta .goldBtn{width:86%;font-size:clamp(22px,4vh,30px);height:clamp(49px,8vh,72px)}
+.port{position:relative;height:clamp(218px,32vh,330px);border-radius:26px;margin:14px auto;max-width:880px}
+.port .skiff{left:74%;width:min(33%,24vh);bottom:14%}
+.port .moon{left:60%;width:36px;top:8%;box-shadow:-7px 6px #fff6bd}
+.port .tower{width:min(18%,16vh)}
+.portText{position:absolute;inset:0 auto 0 5%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px}
+.portText small{font:600 16px var(--en);letter-spacing:2px;color:#fff3af}
+.portText strong{font:700 clamp(24px,5vw,48px) var(--en);text-shadow:0 3px #34357a}
+.portText button{font-size:clamp(17px,3vw,23px);padding:0 18px}
+.voyLink{background:white;border:2px solid #d6dffa;box-shadow:0 4px #d6dffa;border-radius:22px;width:100%;max-width:880px;margin:0 auto 22px;padding:12px 16px;display:flex;align-items:center;gap:13px;text-align:left;font-size:22px;color:#243574}
+.voyLink span{font-size:35px}.voyLink small{display:block;font-size:14px;color:#54608a}.voyLink b{font:600 17px var(--en);margin-left:auto;color:#3455bb}
+.hub{padding:1px 12px 0;background:#eaf7ff}
+.map .unit{max-width:880px;margin:auto;width:calc(100% - 24px)}
+#sea .tower{width:min(19%,26vh)}#sea .moon{top:14%;width:7vmin}
+.vtop{display:flex;align-items:center;justify-content:space-between;padding:10px 4%;color:#daeaff}
+#leaveSea{font-size:34px;background:#ffffff26;border-radius:50%;width:48px;height:48px}
+#vStars{font-size:clamp(22px,5.4vw,42px);color:#ffffff40;letter-spacing:3px}
+#sea .lit{color:#ffe462;text-shadow:0 0 14px #ffb223}
+.vroute{position:absolute;bottom:13%;left:5%;width:90%;pointer-events:none}
+.vroute .skiff{bottom:0;width:min(23vw,17vh);transition:left 1s ease}
+#deck{display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2vh,22px);padding:0 12px;position:relative;margin:auto 0;bottom:9%;text-align:center}
+#deck h2,#deck p{margin:0;text-shadow:0 2px 5px #152058;font-weight:400}
+#deck h2{font-size:clamp(23px,4.6vh,42px)}
+#deck p{font-size:clamp(16px,2.6vh,23px);min-height:1.4em}
+#vListen,.vend button:last-child{display:flex;align-items:center;gap:6px;border-radius:36px;background:#253583;border:2px solid #91afff;padding:9px 20px;font-size:20px;min-height:52px}
+#vListen b{font:700 27px var(--lt)}
+.vCards,.vend{display:flex;gap:clamp(9px,2vw,26px);justify-content:center}
+.vCard,.souvenir{background:#fff;color:#233783;border-radius:clamp(18px,4vw,36px);box-shadow:0 7px #bccdfc,0 12px 20px #1a246355;display:flex;justify-content:center;align-items:center}
+.vCard{width:min(28vw,26vh,230px);aspect-ratio:1;font:700 min(10vw,11vh) var(--lt)}
+.vCard svg{width:88%;height:88%}.dimmed{opacity:.45;transform:scale(.87)}
+.souvenir{font:700 clamp(26px,5vh,52px) var(--lt);gap:15px;padding:10px 20px;max-width:100%;margin-bottom:7px}
+.souvenir svg{width:min(26vw,16vh);height:min(26vw,16vh)}
+.book{color:#54608a;line-height:1.5}.book b,.book p{color:#243574}.book button{padding:8px;font:600 16px var(--en)}.book svg{display:block;width:64px;height:64px}
+@media(max-height:530px){.vroute{display:none}#deck{bottom:2%;gap:8px}#splash .skiff{width:34vh;bottom:29%}.splash-cta .note{display:none}.vtop{padding:3px 4%}.vCard{width:min(28vw,30vh)}#deck .goldBtn{height:45px}.souvenir{padding:4px 18px}}
+@media(prefers-reduced-motion:reduce){.skiff,.night .abc span{animation:none!important}}
+
+#myAlbum{font-size:20px;background:#1b317c;border-radius:24px;padding:12px 20px}
+.ggrid+.voyLink{margin-top:22px}
+@media(max-width:380px){.portText strong{font-size:21px}.voyLink{padding:10px;gap:8px}.voyLink small{font-size:13px}}
+</style></head>
 <body>
 <svg width="0" height="0" style="position:absolute"><defs><symbol id="en-s" viewBox="0 0 200 200"><g fill="#FFE066" stroke="#3a3a3a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M156.0 100.0 L180.0 100.0" fill="none" stroke-width="5"/><path d="M148.5 128.0 L164.1 137.0" fill="none" stroke-width="5"/><path d="M128.0 148.5 L140.0 169.3" fill="none" stroke-width="5"/><path d="M100.0 156.0 L100.0 174.0" fill="none" stroke-width="5"/><path d="M72.0 148.5 L60.0 169.3" fill="none" stroke-width="5"/><path d="M51.5 128.0 L35.9 137.0" fill="none" stroke-width="5"/><path d="M44.0 100.0 L20.0 100.0" fill="none" stroke-width="5"/><path d="M51.5 72.0 L35.9 63.0" fill="none" stroke-width="5"/><path d="M72.0 51.5 L60.0 30.7" fill="none" stroke-width="5"/><path d="M100.0 44.0 L100.0 26.0" fill="none" stroke-width="5"/><path d="M128.0 51.5 L140.0 30.7" fill="none" stroke-width="5"/><path d="M148.5 72.0 L164.1 63.0" fill="none" stroke-width="5"/><circle cx="100" cy="100" r="44"/><g fill="#3a3a3a" stroke="none"><circle cx="83" cy="96" r="4.6"/><circle cx="117" cy="96" r="4.6"/></g><path d="M90 107 Q100 119 110 107" fill="none" stroke="#3a3a3a" stroke-width="3.6" stroke-linecap="round"/><g fill="none" stroke="#3a3a3a" stroke-width="2.6" stroke-linecap="round" opacity=".55"><path d="M73 105 h7"/><path d="M120 105 h7"/></g></g></symbol><symbol id="en-a" viewBox="0 0 200 200"><g fill="#FF9E9E" stroke="#3a3a3a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
 <path d="M100 60 C70 40 26 62 32 118 C36 166 70 190 100 178 C130 190 164 166 168 118 C174 62 130 40 100 60 Z"/>
@@ -860,15 +914,11 @@ img.game-art{object-fit:cover;object-position:center 47%}
 <circle cx="100" cy="14" r="5" fill="#FFC93C" stroke="#5b3a22" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
 </symbol></defs></svg>
 
-<section id="splash" class="screen on">
-  <div class="blob" style="width:260px;height:260px;left:-90px;top:12%"></div>
-  <div class="blob" style="width:200px;height:200px;right:-70px;top:48%"></div>
-  <div class="blob" style="width:120px;height:120px;left:18%;bottom:14%"></div>
-  <div class="logo"><div class="abc"><span>A</span><span>B</span><span>C</span></div><div class="ko">곰이의 ABC 놀이터</div><div class="tag">하루 10분 · 30일 알파벳 · 파닉스 모험</div></div>
-  <div class="splash-bear"><i class="gim gim-cheer"></i></div>
-  <div class="splash-cta"><button class="b3" id="startBtn">시작하기</button><div class="note">🔈 아이폰·아이패드는 무음 스위치를 꺼 주세요</div></div>
+<section id="sea" class="screen night"></section>
+<section id="splash" class="screen on night">
+ <div class="logo"><div class="abc"><span>A</span><span>B</span><span>C</span></div><div class="ko">곰이의 영어 탐험대</div></div>
+ <div class="splash-cta"><button class="goldBtn" id="startBtn">▶　모험 시작</button><div class="note">소리를 켜고 곰이와 함께 말해요</div></div>
 </section>
-
 <section id="main" class="screen">
   <div class="tbar">
     <div class="avatar"><i class="gim gim-face"></i></div>
@@ -1143,7 +1193,7 @@ function tabVoice(){
   if(TAB==='parent')return;
   const n=curDay(),map=TAB==='map';
   const cue=map?(n>30?'t_all':'t_day'+n):'t_'+TAB;
-  coach(()=>[map&&n<=30?'t_map':cue]);
+  coach(()=>[cue]);
   clip(cue);
 }
 function curDay(){for(let n=1;n<=30;n++)if(!S.done[n])return n;return 31}
@@ -1164,7 +1214,8 @@ function renderMap(){const cd=curDay();let h='<div class="map">';let idx=0;
   h+=`<div class="trophy"><div class="cup">${cd>30?'🏆':'🏁'}</div>${cd>30?'30일 모험 완주! 정말 대단해요':'30일을 마치면 트로피를 받아요'}</div></div>`;
   $('#tabBody').innerHTML=h.replace('<div class="map">','<div class="map">'+[[6,40,90,70],[64,120,120,90],[20,260,80,80]].map(([x,y,w,d])=>`<div class="cloud mapcloud drift" style="top:${y}px;width:${w}px;height:${w*.34}px;--d:${d}s;animation-delay:-${x}s"></div>`).join(''));drawPaths();
   $('#tabBody').querySelectorAll('.node').forEach(b=>b.onclick=()=>{const n=+b.dataset.day;if(dayAvail(n)||n===cd){unlock();startDay(n)}else{buzz();clip("t_locked");toast('🔒 앞의 날을 먼저 끝내면 열려요')}});
-  const c=$('#tabBody').querySelector('.node.cur');if(c)setTimeout(()=>c.scrollIntoView({block:'center'}),30);
+  $('#tabBody').insertAdjacentHTML('afterbegin','<div class="hub">'+port()+'</div>');
+  $('#sailDay').onclick=()=>startDay(Math.min(cd,30));$('#tabBody').scrollTop=0;
 }
 const GEM={feed:'🍪',balloon:'🎈',mole:'🔨',memory:'🃏',ispy:'🔍',speak:'🎤',delivery:'✉️',treasure:'🏴‍☠️',build:'🧩'};
 function drawPaths(){document.querySelectorAll('.nodes').forEach(nd=>{const sv=nd.querySelector('.path');if(!sv)return;const W=nd.clientWidth;const rows=[...nd.querySelectorAll('.nrow')];
@@ -1176,8 +1227,10 @@ function learnedAll(){const s=new Set();Object.keys(S.done).forEach(k=>{const d=
 let abcMode='learn';
 function renderABC(){const card=c=>{const met=S.met[c];return `<button class="gc" data-c="${c}" style="${cvars(c)}">${S.tr[c]&&S.tr[c].U&&S.tr[c].l?'<span class="ok">★</span>':''}<span class="gl">${c.toUpperCase()}${c}</span><span class="gp">${picSvg(c)}</span><span class="gw">${L[c].word}</span></button>`};
   let h=`<div class="pad"><div class="h1">ABC 카드</div><div class="h1s">카드를 누르면 글자 이름과 소리를 들을 수 있어요</div>
-   <div class="seg"><button data-m="learn" class="${abcMode==='learn'?'on':''}">배우는 순서</button><button data-m="abc" class="${abcMode==='abc'?'on':''}">ABC 순서</button></div>`;
-  if(abcMode==='abc')h+=`<div class="ggrid">${ABC.map(card).join('')}</div>`;
+   <div class="seg"><button data-m="learn" class="${abcMode==='learn'?'on':''}">배우는 순서</button><button data-m="abc" class="${abcMode==='abc'?'on':''}">ABC 순서</button><button data-m="album" class="${abcMode==='album'?'on':''}">그림 도감</button></div>`;
+  if(abcMode==='album'){
+    h+=`<div class="ghead" style="--c:#344baf">내가 모은 그림　${Object.keys(S.sky||{}).length} / 26</div><div class="ggrid">${ORDER.filter(c=>S.sky?.[c]).map(card).join('')}</div>${voyageLink()}`
+  }else if(abcMode==='abc')h+=`<div class="ggrid">${ABC.map(card).join('')}</div>`;
   else D.groups.forEach((g,i)=>{h+=`<div class="ghead" style="--c:var(${UC[i]})"><i></i>Unit ${i+1} · ${UNITS[i].t}</div><div class="ggrid">${g.map(card).join('')}</div>`});
   $('#tabBody').innerHTML=h+'</div>';
   $('#tabBody').querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{abcMode=b.dataset.m;renderABC()});
@@ -1187,7 +1240,7 @@ function renderPlay(){
   const gs=k=>{const n=[1,2,3].reduce((a,l)=>a+best(k,l),0);return `<span class="gst">${IC.star(n>0)}<span style="font-family:var(--en);font-weight:700;font-size:13px">${n}/9</span></span>`};
   const g=(k,d,art,t,sub,badge,hot)=>{const op=gameOpen(k),need=GUNLOCK[k],dc=doneCount();return `<button class="gt ${op&&hot&&!S.seenG[k+'p']?'hot':''} ${op?'':'lock'}" data-g="${k}" style="--d:${d}">${art}${gameArt(k,'art')}<i class="gshade"></i><span class="badge2">${badge}</span>${gs(k)}<span class="tx"><b>${t}</b><small>${sub}</small></span>${op?'':`<span class="lockov"><span class="lk">🔒</span>Day ${need}을 끝내면 열려요<span class="lbar"><i style="width:${Math.min(100,dc/need*100)}%"></i></span><small>${dc} / ${need}일</small></span>`}</button>`};
   const qd=S.qday[today()]||0;
-  $('#tabBody').innerHTML=`<div class="pad"><div class="tkbar"><div class="tkn">🎟 ${S.freeplay?'∞':S.tickets}</div><div class="tkt">게임 한 판에 티켓 1장!<br>오늘의 학습 완료 +3장 · 보너스 퀴즈 +1장</div></div>
+  $('#tabBody').innerHTML=`<div class="pad">${voyageLink()}<div class="tkbar"><div class="tkn">🎟 ${S.freeplay?'∞':S.tickets}</div><div class="tkt">게임 한 판에 티켓 1장!<br>오늘의 학습 완료 +3장 · 보너스 퀴즈 +1장</div></div>
    <button class="quizc ${qd>=3?'off':''}" id="qz"><span class="qi">⭐</span><span><b>보너스 퀴즈</b><small>5문제 중 4개 맞히면 티켓 +1 · 오늘 ${qd}/3번</small></span><span class="qtag">🎟 +1</span></button>
    <div class="h1">게임</div><div class="h1s">지도에서 배운 글자만 나와요 · 지금 ${gamePool().length}글자</div>
    ${g('feed','#D9731F',ART_F,'곰이 밥 주기','소리를 듣고 과자를 입에 쏙!','소리 듣기',1)}
@@ -1205,7 +1258,7 @@ function renderPlay(){
    <button class="pc" data-f="blend" style="--a:#5EE0B0;--b:#14B8A6;--d:#0E8F81"><span class="pi">🔗</span><span><b>이어 읽기</b><small>c-a-t → cat</small></span></button></div></div>`;
   $('#tabBody').querySelectorAll('.gt').forEach(b=>b.onclick=()=>{const k=b.dataset.g;if(!gameOpen(k)){buzz();clip("t_locked");toast(`🔒 지도에서 Day ${GUNLOCK[k]}까지 끝내면 열려요`);return}S.seenG[k+'p']=1;save();openGame(k)});
   $('#qz').onclick=()=>{unlock();openQuiz()};
-  $('#tabBody').querySelectorAll('.pc').forEach(b=>b.onclick=()=>{unlock();openFree(b.dataset.f)});
+  $('#tabBody').querySelectorAll('.pc[data-f]').forEach(b=>b.onclick=()=>{unlock();openFree(b.dataset.f)});
 }
 let ART_F='';
 function ARTS(){const box=(bg,inner)=>`<svg class="art" viewBox="0 0 400 156" preserveAspectRatio="xMidYMid slice"><rect width="400" height="156" fill="${bg}"/>${inner}</svg>`;
@@ -1226,7 +1279,7 @@ function renderParent(){
         tr=ABC.filter(c=>S.tr[c]&&S.tr[c].U&&S.tr[c].l).length,bl=Object.keys(S.blend).length,days=Object.keys(S.done).length;
   const pct=days/30,R=38,C=2*Math.PI*R;
   const g=(n,col,t,v,max,src)=>`<div class="goalrow" style="--c:${col}"><div class="gnum">${Math.round(Math.min(1,v/max)*100)}%</div><div class="gtxt"><b>${t}</b><small>${v} / ${max} · ${src}</small><div class="gbar"><i style="width:${Math.min(100,v/max*100)}%"></i></div></div></div>`;
-  $('#tabBody').innerHTML=`<div class="pad">
+  $('#tabBody').innerHTML=`<div class="pad">${logbook()}
    <div class="card" style="display:flex;align-items:center;gap:16px">
      <svg class="ring" viewBox="0 0 92 92"><circle cx="46" cy="46" r="${R}" fill="none" stroke="#EEF0F5" stroke-width="11"/><circle cx="46" cy="46" r="${R}" fill="none" stroke="#58CC02" stroke-width="11" stroke-linecap="round" stroke-dasharray="${C*pct} ${C}" transform="rotate(-90 46 46)"/><text x="46" y="52" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="20" fill="#2B2D42">${days}/30</text></svg>
      <div><div style="font-size:20px">30일 과정 진행</div><div style="color:var(--sub);font-size:14px;margin-top:4px">🔥 연속 ${streak()}일 · ⭐ 별 ${totalStars()}개</div></div></div>
@@ -1251,13 +1304,13 @@ function renderParent(){
   $('#bkMake').onclick=async()=>{const code='GOMI1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));const t=$('#bkT');t.value=code;t.select();
     try{await navigator.clipboard.writeText(code);toast('📋 복사했어요! 메모에 붙여넣어 보관하세요')}catch(e){toast('코드를 길게 눌러 복사해 주세요')}};
   $('#bkLoad').onclick=()=>{const v=$('#bkT').value.trim();try{if(!v.startsWith('GOMI1:'))throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(v.slice(6)))));if(!o||typeof o!=='object'||!o.done)throw 0;
-    S=Object.assign({day:1,done:{},met:{},tr:{},snd:{},blend:{},stars:{},log:{}},o);save();toast('✅ 진도를 되살렸어요!');renderTab()}catch(e){toast('⚠️ 코드가 올바르지 않아요')}};
+    S=Object.assign({day:1,done:{},met:{},tr:{},snd:{},blend:{},stars:{},log:{},tickets:3,gbest:{},seenG:{},qday:{},guided:1,music:1},o);save();toast('✅ 진도를 되살렸어요!');renderTab()}catch(e){toast('⚠️ 코드가 올바르지 않아요')}};
   $('#pGuide').onclick=openGuide;$('#swS').onclick=()=>{sndOn=!sndOn;if(!sndOn)stopAll();renderParent()};
   $('#swU').onclick=()=>{S.unlock=!S.unlock;save();renderParent()};
   let arm=false;$('#rst').onclick=()=>{if(!arm){arm=true;$('#rst').textContent='한 번 더 누르면 삭제';$('#rst').style.color='#E03A3A';return}
-    S={day:1,done:{},met:{},tr:{},snd:{},blend:{},unlock:false,stars:{},log:{}};save();toast('기록을 지웠어요');renderTab()};
+    S={day:1,done:{},met:{},tr:{},snd:{},blend:{},unlock:false,stars:{},log:{},tickets:3,gbest:{},seenG:{},qday:{},guided:1,music:1};save();toast('기록을 지웠어요');renderTab()};
 }
-$('#startBtn').onclick=()=>{unlock();ding();show('main');if(!S.guided)openGuide()};
+$('#startBtn').onclick=()=>{unlock();ding();S.guided=1;save();show('main')};
 $('#helpBtn').onclick=()=>openGuide();
 
 /* ---------- lesson shell ---------- */
@@ -1402,10 +1455,11 @@ function Trace(el,ch,up,fin,opts={}){
 function Game(el,s,fin){const pool=s.pool.filter(c=>c!=='x');let r=0;const rounds=s.rounds,order=[];
   for(let i=0;i<rounds;i++)order.push(pool.includes(s.focus)&&i%2===0?s.focus:rnd(pool));
   for(let i=1;i<order.length;i++)if(order[i]===order[i-1]&&pool.length>1)order[i]=rnd(pool.filter(c=>c!==order[i-1]));
+  if(!s.focus&&!LS?.quiz){const due=priorities(pool).filter(c=>S.revisit?.[c]);due.slice(0,rounds).forEach((x,i)=>order[i]=x)}
   const all=ORDER.filter(c=>c!=='x');
   function round(){const tgt=order[r];let cands=shuffle(pool.filter(c=>sndClass(c)!==sndClass(tgt)));
-    if(cands.length<2)cands=cands.concat(shuffle(all.filter(c=>sndClass(c)!==sndClass(tgt)&&!cands.includes(c))));
-    const opts=shuffle([tgt,cands[0],cands[1]]);let locked=false,first=true;const IT={};opts.forEach(c=>IT[c]=pickItem(c));
+    if(s.mode==='sound'&&tgt==='b')cands=cands.filter(c=>c!=='x');if(cands.length<2)cands=cands.concat(shuffle(all.filter(c=>sndClass(c)!==sndClass(tgt)&&!cands.includes(c))));
+    const opts=shuffle([tgt,cands[0],cands[1]]);let locked=false,first=true;const IT={};opts.forEach(c=>IT[c]=pool.length<4?items(c)[0]:pickItem(c));
     const cue=s.mode==='sound'?['t_sound','ph_'+tgt]:['t_first',IT[tgt].key];
     coach(()=>locked?['t_next']:cue);
     talk(LS&&LS.quiz&&!r?['t_quiz',...cue]:cue);
@@ -1422,13 +1476,13 @@ function Game(el,s,fin){const pool=s.pool.filter(c=>c!=='x');let r=0;const round
     setCTA('그림을 눌러 골라요',false);
     el.querySelectorAll('.opt').forEach(b=>b.onclick=async()=>{if(locked)return;const c=b.dataset.c;
       if(c===tgt){locked=true;b.classList.add('right');el.querySelectorAll('.opt').forEach(o=>{if(o!==b)o.classList.add('fade')});ding();
-        if(LS){LS.tot++;if(first)LS.ok++}if(first){S.snd[tgt]=(S.snd[tgt]||0)+1;save()}
+        if(LS){LS.tot++;if(first)LS.ok++}if(first){noteSound(tgt,true);S.snd[tgt]=(S.snd[tgt]||0)+1;save()}
         const next=()=>{r++;if(r<rounds)round();else fin()};
         sheet(true,rnd(['정답이에요!','잘했어요!','최고예요!','딩동댕!']),`${IT[tgt].w}  ·  /${L[tgt].snd}/`,next,()=>talk(wordSound(tgt,IT[tgt].key)));
         const key=IT[tgt].key;
         if(!first||r%2===0)talk([key,'t_start',(s.mode==='sound'?'ph_':'nm_')+tgt]);
         else talk([praise(),'ph_'+tgt,key])}
-      else{first=false;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');buzz();
+      else{if(first)noteSound(tgt,false);first=false;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');buzz();
         talk(['t_that',s.mode==='sound'?IT[c].key:'nm_'+c,'t_try']);setTimeout(()=>b.classList.remove('wrong'),600)}});
   }
   round()}
@@ -1506,11 +1560,11 @@ function openCard(ch){stopAll();hideSheet();LS={free:true,i:0,steps:[1,1]};show(
 /* =================== guide =================== */
 const GUIDE=[
  {art:`<div style="display:flex;gap:14px;align-items:center"><div class="node cur" style="--x:0;--uc:var(--u0);--ud:var(--u0d);position:relative"><span class="start" style="animation:none">TODAY</span>Ss</div><div style="width:84px;height:97px"><i class="gim gim-wave"></i></div></div>`,
-  h:'🗺 지도 — 매일 하는 학습',p:'하루에 한 칸씩! ‘TODAY’ 표시가 있는 단계를 누르면 약 10분 수업이 시작돼요.<br>새 글자 듣기 → 손가락으로 쓰기 → 소리 퀴즈 → 낱말 읽기 순서로 진행되고, 끝내면 다음 날이 열려요.'},
+  h:'🗺 지도 — 매일 하는 학습',p:'하루에 한 칸씩! 노란 ‘오늘의 모험’을 누르면 약 10분 수업이 시작돼요.<br>새 글자 듣기 → 손가락으로 쓰기 → 소리 퀴즈 → 낱말 읽기 순서로 진행되고, 끝내면 다음 날이 열려요.'},
  {art:`<div style="display:flex;gap:10px">${['s','a','t'].map(c=>`<div class="gc" style="${cvars(c)};width:86px"><span class="gl">${c.toUpperCase()}${c}</span><span class="gp" style="height:52px">${picSvg(c)}</span></div>`).join('')}</div>`,
   h:'🔤 ABC 카드 — 글자 사전',p:'26글자를 언제든 다시 볼 수 있어요. 카드를 누르면 글자 이름·소리·낱말을 듣고, ‘써 보기’로 바로 쓰기 연습을 할 수 있어요.'},
  {art:`<div style="font-size:64px;letter-spacing:4px">🍪🎈🔨🃏</div>`,
-  h:'🎮 놀이 — 배운 글자로 게임',p:'곰이 밥 주기, 풍선 팡팡, 두더지 쾅쾅, 짝꿍 카드! 지도에서 배운 글자만 나와서 놀면서 복습이 돼요. 레벨 1을 깨면 다음 레벨이 열려요.<br>지도 학습을 끝낸 뒤 보상으로 하게 해 주세요!'},
+  h:'🎮 놀이 — 배운 글자로 게임',p:'별빛 항해는 첫날부터 티켓 없이 할 수 있어요. s, a, t로 시작해 배운 글자를 더해요. 별 다섯 개를 모으면 ABC 카드의 그림 도감에 오늘 만난 그림이 들어가요.'},
 ];
 function openGuide(){let i=0;const g=document.createElement('div');g.className='guide';document.body.appendChild(g);
   const r=()=>{const s=GUIDE[i];coach(()=>['t_next']);clip(['t_hello','t_abc','t_play'][i]);g.innerHTML=`<div class="gbox"><div class="gslide"><div class="gart">${s.art}</div><h3>${s.h}</h3><p>${s.p}</p></div>
@@ -2125,41 +2179,133 @@ function Speak(lv){const N={1:6,2:6,3:6}[lv];let r=0;const ar=arEl();
     else{if(first){wrongFx()}first=false;gomiSet(gm,'sad no',800);SFX.boing();ftext(p.x,p.y-p.h*.4,'다시 들어 보고 말해요','#fff',true);await model()}}
   T(round,300)}
 
-/* ---------- qa hooks ---------- */
-const H=location.hash;if(H.startsWith('#qa-'))S.freeplay=0;
-if(H.startsWith('#qa-g-')){S.done={};for(let i=1;i<=22;i++)S.done[i]=1;openGame(H.slice(6),2)}
-if(H==='#qa-home'){show('main')}
-else if(H==='#qa-unlock'){S.done={1:1,2:1,3:1};S.seenG={feed:1};show('main');checkUnlocks()}
-else if(H==='#qa-play2'){S.done={1:1,2:1,3:1,4:1};S.tickets=5;TAB='play';show('main')}
-else if(H==='#qa-quiz'){S.done={1:1,2:1,3:1,4:1,5:1};openQuiz()}
-else if(H==='#qa-noticket'){S.done={1:1};S.tickets=0;openGame('feed')}
-else if(H==='#qa-home2'){S.done={1:1,2:1,3:1,4:1,5:1,6:1,7:1,8:1};S.stars={1:3,2:3,3:2,4:3,5:3,6:2,7:3,8:3};S.log={[today()]:1};show('main')}
-else if(H==='#qa-meet'){startDay(2);LS.i=1;runStep()}
-else if(H==='#qa-trace'){startDay(1);LS.i=1;runStep()}
-else if(H==='#qa-game'){startDay(4);LS.i=0;runStep()}
-else if(H==='#qa-game2'){startDay(9);LS.i=LS.steps.findIndex(s=>s.mode==='letter');runStep()}
-else if(H==='#qa-sheet'){startDay(4);LS.i=0;runStep();setTimeout(()=>{const t=document.querySelector('.opt');sheet(true,'정답이에요!','sun · /s/',()=>{},()=>{})},50)}
-else if(H==='#qa-blend'){startDay(5);LS.i=LS.steps.findIndex(s=>s.k==='blend');runStep();setTimeout(()=>{document.getElementById('bt').classList.add('join');document.getElementById('br').classList.add('show')},50)}
-else if(H==='#qa-done'){startDay(3);LS.ok=5;LS.tot=6;LS.i=LS.steps.length-1;runStep();S.done={};save()}
-else if(H==='#qa-parent'){TAB='parent';show('main')}
-else if(H==='#qa-explore'){TAB='abc';show('main')}
-else if(H==='#qa-play'){TAB='play';show('main')}
-else if(H==='#qa-free'){openFree('trace','g')}
-else if(H==='#qa-card'){openCard('f')}
-else if(H==='#qa-guide'){show('main');openGuide()}
-else if(H==='#qa-balloon'){openGame('balloon',2)}
-else if(H==='#qa-feed'){openGame('feed',1)}
-else if(H==='#qa-intro'){openGame('feed')}
-else if(H==='#qa-mole'){openGame('mole',1);setTimeout(()=>{const m=document.querySelectorAll('.mole');[0,2,4].forEach(i=>{m[i].classList.add('up');m[i].querySelector('.sign').textContent='Ss'});m[4].classList.add('hit')},3900)}
-else if(H==='#qa-memory'){openGame('memory',2);setTimeout(()=>{const m=document.querySelectorAll('.mc');if(m.length>3){m[0].classList.add('f');m[3].classList.add('f')}},6500)}
-else if(H==='#qa-over'){openGame('feed',1);setTimeout(()=>{AG.ok=5;AG.miss=1;gameOver()},500)}
-else if(H==='#qa-sim'){const res=[];for(const ch of ORDER){for(const up of [true,false]){LS={free:true,i:0,steps:[1,1]};let ok=false;show('lesson');
-  Trace($('#lbody'),ch,up,null,{noDemo:true,onDone:()=>{ok=true}});const svg=$('#tsvg'),m=svg.getScreenCTM();const strokes=up?D.UP[ch.toUpperCase()]:D.LOW[ch];
-  const sc=p=>{const pt=svg.createSVGPoint();pt.x=p[0];pt.y=p[1];return pt.matrixTransform(m)};
-  for(const s of strokes){const sm=resample(s,1.5);const ev=(t,p)=>{const q=sc(p);svg.dispatchEvent(new PointerEvent(t,{clientX:q.x,clientY:q.y,pointerId:1,bubbles:true}))};
-   ev('pointerdown',sm[0]);sm.forEach(p=>ev('pointermove',p));ev('pointerup',sm[sm.length-1])}
-  if(!ok)res.push((up?ch.toUpperCase():ch))}}document.title='SIM:'+res.join(',')+':END'}
+// Original vector scenery. All artwork and speech travel with the HTML.
+function coast(){
+ const spark=Array.from({length:55},(_,i)=>{
+ const x=(i*317)%1000,y=(i*i*47+32)%340
+ return i%6?`<circle cx="${x}" cy="${y}" r="${1+i%3*.5}" fill="#fff" opacity=".7"/>`:`<path transform="translate(${x} ${y})" fill="#ffed9a" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>`
+ }).join('')
+ return `<svg class="coast" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">${spark}
+ <path fill="#acafff" opacity=".28" d="M0 330Q54 273 96 309Q168 207 222 306Q265 291 324 342H0M1000 262Q923 212 881 260Q834 235 776 295H1000"/>
+ <path fill="#575bb2" d="M0 345Q85 275 200 353T410 368T640 381T825 341T1000 304V460H0"/>
+ <path fill="#323d91" d="M0 317Q83 324 134 371T373 408H620Q838 391 906 345T1000 320V470H0"/>
+ <path fill="#64e2ea" d="M0 408H1000V600H0"/>
+ <path fill="#219ac9" d="M0 419Q140 410 278 427T540 426T800 428T1000 419V600H0"/>
+ <path fill="#216cb7" d="M0 446Q130 466 279 450T540 450T803 448T1000 451V600H0"/>
+ <path fill="#21489a" d="M0 485Q175 458 340 482T689 480T1000 483V600H0"/>
+ <path fill="#142e73" d="M0 515Q143 540 282 518T560 524T870 517T1000 508V600H0"/>
+ <g stroke="#8afaff" stroke-width="4" stroke-linecap="round" opacity=".65">${Array.from({length:25},(_,i)=>`<path d="M${i*137%987} ${418+i*29%110}h${10+i%5*9}"/>`).join('')}</g></svg>
+ <i class="moon"></i><svg class="tower" viewBox="0 0 290 300" aria-hidden="true">
+ <path d="M176 84L-180 138V21Z" fill="#fff79e" opacity=".19"/>
+ <path d="M0 274Q22 242 80 249Q103 204 171 209T290 197V286H0" fill="#152763"/>
+ <path d="M125 242L146 106H202L224 242Z" fill="#fff3cb"/>
+ <path fill="#ff665d" d="M141 139H207L213 176H135ZM130 206H218L224 242H125ZM135 60L174 28L213 60Z"/>
+ <rect x="145" y="60" width="58" height="47" rx="5" fill="#ffda56" stroke="#192b61" stroke-width="7"/>
+ <circle cx="174" cy="84" r="15" fill="#fffad6"/>
+ <path stroke="#192b61" stroke-width="9" stroke-linecap="round" d="M135 108H213M174 25V13M174 151V165M174 218V240"/>
+ <path fill="#235988" d="M45 270Q75 224 111 234Q129 214 151 248Q185 232 203 251Q237 213 290 233V277Z"/></svg>`
+}
+function skiff(){
+ return `<div class="skiff"><i class="gim gim-wave"></i><svg viewBox="0 0 320 108" aria-hidden="true">
+ <path fill="#112555" opacity=".5" d="M4 83Q168 55 316 83Q171 115 4 83"/>
+ <path fill="#ff7753" d="M16 16Q151 43 304 10Q275 91 215 90H99Q46 90 16 16"/>
+ <path d="M14 16Q159 43 305 10" stroke="#ffdc70" stroke-width="16" stroke-linecap="round" fill="none"/>
+ <path fill="#b93f55" d="M47 64Q173 84 275 58Q249 91 211 90H100Q66 90 47 64"/>
+ ${[87,233].map(x=>`<circle cx="${x}" cy="49" r="12" fill="#19507c" stroke="#fff7cc" stroke-width="6"/>`).join('')}
+ <circle cx="160" cy="55" r="26" fill="#b14444" stroke="white" stroke-width="13"/><circle cx="160" cy="55" r="26" fill="none" stroke="#ff5147" stroke-width="14" stroke-dasharray="20.42 20.42"/>
+ <path d="M16 84q23 13 46 0q23 13 46 0M218 88q23 13 46 0q23 13 46 0" stroke="#a7fbff" stroke-width="7" fill="none" stroke-linecap="round"/></svg></div>`
+}
+function port(){
+ const day=curDay(),ch=DAYS[day-1]?.ch,finished=day>30
+ return `<div class="port night">${coast()}${skiff()}<div class="portText"><small>${finished?'30일 완주':`DAY ${day}  /  30`}</small>
+ <strong>${finished?'다시 만나요':ch?ch.toUpperCase()+ch+'  '+L[ch].word:'복습 보물 상자'}</strong>
+ <button id="sailDay" class="goldBtn">▶　${finished?'마지막 복습':'오늘의 모험'}</button></div></div>${voyageLink()}`
+}
+function voyageLink(){
+ return `<button class="voyLink" onclick="voyage()"><span>⛵</span><div>별빛 항해<small>다섯 별을 모아요 · 티켓 없이</small></div><b>${Object.keys(S.sky||{}).length}/26　›</b></button>`
+}
+function noteSound(ch,ok){
+ S.revisit=S.revisit||{}
+ if(!ok)S.revisit[ch]=2
+ else if(S.revisit[ch]&&!--S.revisit[ch])delete S.revisit[ch]
+ save()
+}
+function priorities(pool){return shuffle(pool).sort((a,b)=>(S.revisit?.[b]||0)-(S.revisit?.[a]||0))}
+function logbook(){
+ const due=priorities(ORDER).filter(c=>S.revisit?.[c])
+ return `<div class="card book"><b>별빛 항해　${S.trips||0}회</b><p>${due.length?'다시 들어 볼 소리　'+due.map(c=>c.toUpperCase()+c).join(' · '):'지금은 복습할 소리가 없어요.'}</p>수업 퀴즈와 항해에서 헷갈린 소리는 두 번 스스로 맞힐 때까지 우선 복습해요. ${ORDER.some(c=>S.wordsDue?.[c])?'다음에 들을 낱말은 '+ORDER.filter(c=>S.wordsDue?.[c]).map(c=>L[c].word).join(', ')+'예요. ':''} 그림을 누르면 함께 들을 수 있어요.<div>${ORDER.filter(c=>S.sky?.[c]||S.wordsDue?.[c]||due.includes(c)).map(c=>`<button onclick="talk(['ph_${c}','${items(c)[0].key}'])">${picSvg(c)}${L[c].word}</button>`).join('')}</div></div>`
+}
+
+function voyage(){
+ unlock()
+ const screen=$('#sea')
+ show('sea')
+ const learned=learnedAll().filter(c=>ORDER.includes(c))
+ const pool=[...new Set([...learned,...ORDER.slice(0,3),...ORDER.filter(c=>S.revisit?.[c])])]
+ S.sky=S.sky||{}
+ const rank=priorities(pool)
+ const a=rank.find(c=>S.revisit?.[c])||rank.find(c=>S.wordsDue?.[c])||rank.find(c=>!S.sky[c])||rank[0]
+ const other=rank.filter(c=>c!=='x'&&sndClass(c)!==sndClass(a))
+ const b=other.find(c=>S.wordsDue?.[c])||other[0]
+ const c=rank.find(c=>![sndClass(a),sndClass(b)].includes(sndClass(c)))||a
+ const blend=shuffle(['cat','hat','pig','dog','sun','jam','van','web','box']).find(w=>[...w].every(x=>learned.includes(x)))
+ const steps=[[a,'word'],[b,'word'],[a,'sound'],blend?[PICWORD[blend],'blend']:[c,'word'],[b,'letter']]
+ let i=0,perfect=0
+ screen.innerHTML=`${coast()}<div class="vtop"><button aria-label="나가기" id="leaveSea">×</button><div id="vStars"></div><span>별빛 항해</span></div><div id="deck"></div><div class="vroute">${skiff()}</div>`
+ const deck=$('#deck')
+ $('#leaveSea').onclick=()=>{screen.innerHTML='';show('main')}
+ function route(){
+  $('#vStars').innerHTML=steps.map((_,j)=>`<span class="${j<i?'lit':''}">★</span>`).join('')
+  $('.vroute .skiff').style.left=(8+i*16)+'%'
+ }
+
+ function round(){
+  coach(null);stopAll();route()
+  if(i===5){
+   S.trips=(S.trips||0)+1;S.sky[a]=1;S.log[today()]=1;save()
+   deck.innerHTML=`<h2>별 다섯 개를 모았어요!</h2><button class="souvenir" id="againWord">${picSvg(a)}${L[a].word}　♫</button><button id="myAlbum">내 그림 도감　${Object.keys(S.sky).length} / 26　›</button><div class="vend"><button class="goldBtn" id="vHome">지도로</button><button id="vAgain">한 번 더</button></div>`
+   $('#againWord').onclick=()=>wordOf(a)
+   $('#vHome').onclick=()=>{TAB='map';$('#leaveSea').click()}
+   $('#myAlbum').onclick=()=>{abcMode='album';TAB='abc';$('#leaveSea').click();$('#tabBody').scrollTop=0}
+   $('#vAgain').onclick=voyage
+   confetti(38);chime();talk([perfect===5?'x_perfect':'x_you_did_it',items(a)[0].key])
+   return
+  }
+  const [target,mode]=steps[i],it=items(target)[0],letter=mode==='letter',sound=mode==='sound',join=mode==='blend'
+  const cue=letter?['t_first',it.key]:sound?['t_listen','ph_'+target,'ph_'+target]:join?[...[...it.w].map(x=>'ph_'+x)]:['x_listen',it.key]
+  const options=shuffle([target,...shuffle(pool.filter(x=>sndClass(x)!==sndClass(target)&&(!sound||x!=='x'))).slice(0,learned.length<4?1:2)])
+  const label=letter?'어떤 글자로 시작할까?':sound?(target==='x'?'끝소리를 찾아요':'첫소리를 찾아요'):join?'소리를 이어 그림을 찾아요':'들은 낱말을 찾아요'
+  deck.innerHTML=`<h2>${label}</h2><button id="vListen" aria-label="다시 듣기">${IC.spk}　${join?[...it.w].map(x=>`<b>${x}</b>`).join(' '):'다시 듣기'}</button>
+  <div class="vCards">${options.map(x=>`<button class="vCard" data-ch="${x}">${letter?x.toUpperCase()+x:picSvg(x)}</button>`).join('')}</div><p id="vHelp"></p>`
+  const play=()=>{coach(()=>cue);talk(cue,join?300:180,j=>{if(join)deck.querySelectorAll('#vListen b').forEach((el,k)=>el.classList.toggle('lit',k===j))})}
+  $('#vListen').onclick=play;play()
+  let first=true
+  deck.querySelectorAll('.vCard').forEach(btn=>btn.onclick=()=>{
+   const x=btn.dataset.ch
+   if(x!==target){
+    if(first){if(sound||letter)noteSound(target,false);else{S.wordsDue=S.wordsDue||{};S.wordsDue[target]=1;save()}}
+    first=false;btn.disabled=true;btn.classList.add('dimmed')
+    $('#vHelp').textContent=letter?x.toUpperCase()+' · '+L[x].word:L[x].word+'　다시 들어 봐요'
+    talk(['t_that',letter?'nm_'+x:items(x)[0].key,'t_try',...cue],170)
+    return
+   }
+   if(first){
+    perfect++
+    if(sound||letter)noteSound(target,true)
+    else if(S.wordsDue){delete S.wordsDue[target];save()}
+   }
+   i++;route();ding()
+   const model=join?[...[...it.w].map(k=>'ph_'+k),it.key]:wordSound(target,it.key).concat(it.key)
+   deck.innerHTML=`<h2>따라 말해 볼까?</h2><button id="model" class="souvenir">${picSvg(target)}<span>${wordHTML(target)}</span></button><p>그림을 누르면 한 번 더 들려요</p><button id="vNext" class="goldBtn">${i===5?'도착!':'다음 별'}　▶</button>`
+   $('#model').onclick=()=>talk(model,190)
+   $('#vNext').onclick=round
+   coach(()=>[it.key,'x_yourturn']);talk(['t_yes',...model,'x_yourturn'],180)
+  })
+ }
+ round()
+}
+
+$('#splash').insertAdjacentHTML('afterbegin',coast()+skiff())
 
 </script>
-</body>
-</html>
+</body></html>
