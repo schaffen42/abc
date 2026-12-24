@@ -285,13 +285,14 @@ function parent(){
   d.innerHTML='<div><h2>부모님 화면</h2><p>만난 글자 <b>'+done+' / '+ORDER.length+'</b> · 모은 별 <b>'+(S.stars||0)+'</b></p><p>익힌 글자: '+(ls.join(' ')||'아직 없어요')+'</p>'+
     '<p>헷갈린 글자: '+(ms.slice(0,6).map(function(m){return m[0]+'('+m[1]+'번)'}).join(', ')||'없어요')+'</p>'+
     '<p>하루에 한 판(약 3분)이면 충분해요. 끝낸 글자는 아래 동그라미를 눌러 다시 할 수 있어요. 종이 책 ‘나의 첫 한글 놀이책’의 같은 글자 쪽을 함께 하면 더 좋아요.</p>'+
-    '<button id="pSnd">소리: '+(S.snd?'켜짐':'꺼짐')+'</button><button id="pOpen">모든 글자 열어 두기: '+(S.open?'켜짐':'꺼짐')+'</button><button id="pRst">기록 지우기</button><button id="pAbc">영어 탐험대로 가기</button><button id="pClose">닫기</button>'+
+    '<button id="pSnd">소리: '+(S.snd?'켜짐':'꺼짐')+'</button><button id="pOpen">모든 글자 열어 두기: '+(S.open?'켜짐':'꺼짐')+'</button><button id="pTest">소리 시험</button><button id="pRst">기록 지우기</button><button id="pAbc">영어 탐험대로 가기</button><button id="pClose">닫기</button>'+
     '<p class="dev">소리 장치 '+(ctx?ctx.sampleRate+'Hz':'준비 전')+' · 음성 '+Object.keys(CLIPS).length+'개</p></div>';
   $('#app').appendChild(d);
   $('#pSnd',d).onclick=function(){S.snd=S.snd?0:1;save();d.parentNode.removeChild(d);parent()};
   $('#pOpen',d).onclick=function(){S.open=S.open?0:1;save();d.parentNode.removeChild(d);home()};
   var arm=false;$('#pRst',d).onclick=function(){if(!arm){arm=true;this.textContent='한 번 더 누르면 지워요';return}S={v:1,done:{},miss:{},stars:0,snd:1,open:0,hi:1};save();home()};
   $('#pAbc',d).onclick=function(){location.href='./'};
+  $('#pTest',d).onclick=function(){location.href='soundtest.html'};
   $('#pClose',d).onclick=function(){d.parentNode.removeChild(d)};
 }
 
