@@ -107,19 +107,32 @@ const rnd=a=>a[Math.floor(Math.random()*a.length)];const shuffle=a=>{a=a.slice()
 let S={stars:{},};try{const v=JSON.parse(localStorage.getItem('gomiClock')||'null');if(v)S=Object.assign(S,v)}catch(e){}
 const save=()=>{try{localStorage.setItem('gomiClock',JSON.stringify(S))}catch(e){}};
 /* ---------- audio ---------- */
-let ctx=null;function unlock(){if(ctx)return;try{const A=window.AudioContext||window.webkitAudioContext;ctx=new A();if(ctx.state==='suspended')ctx.resume()}catch(e){}try{speechSynthesis.getVoices()}catch(e){}}
-function beep(f,d,t=0,type='sine',vol=.15){if(!ctx)return;try{const o=ctx.createOscillator(),g=ctx.createGain(),t0=ctx.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.01);g.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(g);g.connect(ctx.destination);o.start(t0);o.stop(t0+d+.05)}catch(e){}}
-const ding=()=>{beep(880,.15);beep(1320,.25,.08)},buzz=()=>beep(200,.25,0,'square',.05),tick=()=>beep(1800,.03,0,'square',.03),
-  fanfare=()=>[[523,0],[659,.12],[784,.24],[1047,.36]].forEach(([f,t])=>beep(f,.3,t,'triangle',.14));
+let ctx=null;function unlock(){if(ctx)return;try{const A=window.AudioContext||window.webkitAudioContext;ctx=new A();if(ctx.state==='suspended')ctx.resume()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ctx&&ctx.state!=='running')try{ctx.resume()}catch(e){}});
+// 효과음은 실로폰(나무 건반) 음색 하나로 만든다(영어 앱 engine.js의 beep과 같다). '삑' 하는 전자음은 쓰지 않는다
+let fxEnd=0;const fxLeft=()=>ctx&&ctx.state==='running'?Math.min(450,Math.max(0,(fxEnd-ctx.currentTime)*1000)):0;   // 말은 효과음이 거의 끝난 뒤 시작한다
+function beep(f,d,t=0,vol=.15){if(!ctx)return;try{const t0=ctx.currentTime+t+.005,v=curSrc?vol*.4:vol;if(d>.06)fxEnd=Math.max(fxEnd,t0+d*.7);
+  for(const [m,a,k] of [[1,1,1],[3.93,.22,.3],[9.2,.05,.12]]){if(f*m>9000)continue;const o=ctx.createOscillator(),g=ctx.createGain(),e=t0+Math.max(.05,(d+.12)*k);o.frequency.value=f*m;
+    g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v*a,t0+.004);g.gain.exponentialRampToValueAtTime(.0004,e);g.gain.linearRampToValueAtTime(0,e+.02);
+    o.connect(g);g.connect(ctx.destination);o.start(t0);o.stop(e+.03)}}catch(e){}}
+let tickAt=0;
+const ding=()=>{beep(880,.15);beep(1320,.25,.08)},buzz=()=>{beep(262,.2,0,.15);beep(196,.35,.13,.15)},
+  tick=()=>{const n=Date.now();if(n-tickAt<60)return;tickAt=n;beep(523,.05,0,.05)},   // 바늘을 한 칸 돌릴 때 나는 작은 '똑'
+  fanfare=()=>[[523,0],[659,.12],[784,.24],[1047,.36]].forEach(([f,t])=>beep(f,.3,t,.13));
 const CB={};async function loadClip(n){if(CB[n])return CB[n];if(!ctx)unlock();try{const r=await fetch('clock_audio/'+n+'.mp3');const ab=await r.arrayBuffer();CB[n]=await new Promise((ok,no)=>{const p=ctx.decodeAudioData(ab,ok,no);if(p&&p.catch)p.catch(no)})}catch(e){CB[n]=null}return CB[n]}
-let curSrc=null;function stopClip(){try{curSrc&&curSrc.stop()}catch(e){}curSrc=null}
-async function clip(n){if(!ctx)return;const b=await loadClip(n);if(!b)return;stopClip();return new Promise(res=>{const s=ctx.createBufferSource();s.buffer=b;s.connect(ctx.destination);curSrc=s;s.onended=res;s.start(0);setTimeout(res,(b.duration+.3)*1000)})}
-async function clips(...ns){for(const n of ns){await clip(n);await sleep(120)}}
+// 말은 한 번에 하나만. 새로 말하거나 멈추면 앞의 말과, 뒤에 이어질 예정이던 말까지 모두 그만둔다(clipId로 가린다)
+let curSrc=null,clipId=0;
+function stopClip(){clipId++;const c=curSrc;curSrc=null;if(c)c.end()}
+async function playOne(n,id){const b=ctx&&await loadClip(n);if(id!==clipId)return false;if(!b)return true;
+  const w=fxLeft();if(w>40)await sleep(w);if(id!==clipId)return false;
+  return new Promise(res=>{const s=ctx.createBufferSource(),g=ctx.createGain();let done=false;s.buffer=b;s.connect(g);g.connect(ctx.destination);
+    const fin=ok=>{if(done)return;done=true;clearTimeout(t);if(curSrc===me)curSrc=null;res(ok)};
+    const me={end(){try{const n=ctx.currentTime;g.gain.setValueAtTime(1,n);g.gain.linearRampToValueAtTime(0,n+.02);s.stop(n+.03)}catch(e){}fin(false)}};   // 뚝 끊지 않고 0.02초 동안 줄인다
+    const t=setTimeout(()=>fin(id===clipId),(b.duration+.5)*1000);curSrc=me;s.onended=()=>fin(id===clipId);s.start(0)})}
+async function clip(n){return clips(n)}
+async function clips(...ns){stopClip();const id=clipId;for(let i=0;i<ns.length;i++){if(i){await sleep(120);if(id!==clipId)return false}if(!await playOne(ns[i],id))return false}return true}
 const T=(h,m)=>'r_'+h+'_'+m,Mk=(h,m)=>'s_'+h+'_'+m;
 function preload(list){list.forEach(n=>loadClip(n))}
-function voice(lang){try{const vs=speechSynthesis.getVoices().filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(lang));return vs.find(v=>/Yuna|Sora|Google|Siri|Premium|Enhanced/i.test(v.name))||vs[0]||null}catch(e){return null}}
-function say(t,lang='ko-KR'){return new Promise(res=>{try{if(!('speechSynthesis' in window))return res();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=lang.startsWith('ko')?.95:.85;u.pitch=1.1;
-  const v=voice(lang.slice(0,2));if(v)u.voice=v;let d=false;const f=()=>{if(!d){d=true;res()}};u.onend=f;u.onerror=f;speechSynthesis.speak(u);setTimeout(f,5000)}catch(e){res()}})}
 /* ---------- time words ---------- */
 const HK=['열두','한','두','세','네','다섯','여섯','일곱','여덟','아홉','열','열한','열두'];
 const MK={0:'',5:'오',10:'십',15:'십오',20:'이십',25:'이십오',30:'삼십',35:'삼십오',40:'사십',45:'사십오',50:'오십',55:'오십오'};
@@ -191,7 +204,7 @@ function start(i){const s=STAGES[i];G={i,s,ok:0,tot:0,r:0};show('play');prog(0);
   ({meet:Meet,read:Read,set:SetT,count:Count,day:Day,mix:Mix})[s.k](s)}
 function finish(){const g=G;const acc=g.tot?g.ok/g.tot:1,st=acc>=.85?3:acc>=.6?2:1;S.stars[g.i]=Math.max(S.stars[g.i]||0,st);save();prog(1);
   $('#pb').innerHTML=`<div class="fin"><div class="big">${'⭐'.repeat(st)}</div><h2>${g.i+1}단계 완료!</h2><div style="color:var(--sub)">${g.tot?`${g.tot}문제 중 ${g.ok}개를 한 번에 맞혔어요`:'시계 친구를 만났어요'}</div>${g.i+1<STAGES.length?`<div>다음: <b>${STAGES[g.i+1].t}</b></div>`:''}</div>`;
-  confetti(80);fanfare();setTimeout(()=>clip('c_stage'),600);setCTA(g.i+1<STAGES.length?'다음 단계 ▶':'처음으로',true,()=>{g.i+1<STAGES.length?start(g.i+1):home()});
+  confetti(80);fanfare();clip('c_stage');setCTA(g.i+1<STAGES.length?'다음 단계 ▶':'처음으로',true,()=>{g.i+1<STAGES.length?start(g.i+1):home()});
   $('#px').style.visibility='visible'}
 /* 1. meet */
 async function Meet(){const pb=$('#pb');let step=0;
@@ -204,7 +217,7 @@ async function Meet(){const pb=$('#pb');let step=0;
     ['<span style="color:var(--mn)">긴 파란 바늘</span>은 <b>분</b>을 알려줘요.<br>긴 바늘을 손가락으로 돌려 봐요!','긴 파란 바늘은 분을 알려줘요. 긴 바늘을 손가락으로 돌려 봐요!'],
     ['긴 바늘이 한 바퀴 돌면<br>짧은 바늘은 숫자 하나만큼 가요 (1시간)','긴 바늘이 한 바퀴 돌면, 짧은 바늘은 숫자 하나만큼 가요.'],
     ['이제 마음대로 바늘을 움직이고<br>🔊 를 눌러 시간을 들어 봐요!','이제 마음대로 바늘을 움직이고 시간을 들어 봐요!']];
-  async function go(){$('#mq').innerHTML=steps[step][0];prog((step+1)/5);await clip('c_m'+(step+1));if(step===2){await C.animateTo(4,0,2400);clip(T(4,0))}}
+  async function go(){$('#mq').innerHTML=steps[step][0];prog((step+1)/5);const g=G;if(!await clip('c_m'+(step+1))||G!==g)return;if(step===2){await C.animateTo(4,0,2400);if(step===2&&G===g)clip(T(4,0))}}
   setCTA('다음',true,()=>{step++;if(step<steps.length)go();else{G.tot=0;finish()}});go()}
 /* 2. read */
 function readRound(s,cb){const pb=$('#pb');let first=true;const {h,m}=randTime(s.step,s);const ban=s.step===30;
@@ -214,7 +227,7 @@ function readRound(s,cb){const pb=$('#pb');let first=true;const {h,m}=randTime(s
   while(opts.length<3){const c=randTime(s.step,s);const t=txt(c.h,c.m,ban);if(!ds.has(t)){ds.add(t);opts.push(c)}}
   pb.innerHTML=`<div class="q">몇 시${s.step===60?'일까요':' 몇 분일까요'}?</div><div class="clockwrap" id="ck"></div><div class="hint" id="hn">${s.step===60?'긴 바늘이 12에 있으면 정각! 짧은 바늘이 가리키는 숫자를 읽어요':s.step===30?'긴 바늘이 6이면 30분! 짧은 바늘은 두 숫자 사이 — 앞 숫자를 읽어요':'긴 바늘이 가리키는 숫자 × 5 = 분 (바깥 파란 숫자)'}</div>
     <div class="opts">${shuffle(opts).map(o=>`<button class="opt" data-t="${txt(o.h,o.m,ban)}">${txt(o.h,o.m,ban)}<span class="dg">${o.h}:${String(o.m).padStart(2,'0')}</span></button>`).join('')}</div>`;
-  const C=Clock($('#ck'),{h,m,mins:!!s.mins});setCTA('답을 골라요',false);$('#psnd').onclick=()=>clip('c_what');preload([T(h,m),'c_right','c_wrong']);G.firstQ=G.firstQ||0;(async()=>{await clip('c_what');if(!G.hinted){G.hinted=1;await sleep(200);await clip(s.step===60?'c_h60':s.step===30?'c_h30':'c_h5')}})();
+  const C=Clock($('#ck'),{h,m,mins:!!s.mins});setCTA('답을 골라요',false);$('#psnd').onclick=()=>clip('c_what');preload([T(h,m),'c_right','c_wrong']);G.firstQ=G.firstQ||0;(async()=>{if(!await clip('c_what')||!G)return;if(!G.hinted){G.hinted=1;await clip(s.step===60?'c_h60':s.step===30?'c_h30':'c_h5')}})();
   pb.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(b.classList.contains('right'))return;
     if(b.dataset.t===ans){b.classList.add('right');ding();clip(T(h,m));sheet(true,rnd(['정답이에요!','딩동댕!','잘했어요!']),`${ans} (${h}:${String(m).padStart(2,'0')})`,()=>cb(first))}
     else{first=false;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');buzz();C.hl=h;C.redraw();
@@ -236,8 +249,8 @@ function Count(){const pb=$('#pb');let n=0;
   pb.innerHTML=`<div class="q">숫자를 <b>1부터 차례로</b> 눌러요<br>긴 바늘이 5분씩 가요!</div><div class="clockwrap" id="ck"></div><div class="digital" id="dg">0분</div><div class="hint">숫자 1 = 5분, 2 = 10분, 3 = 15분 …</div>`;
   const C=Clock($('#ck'),{h:12,m:0,mins:true});C.hl=1;C.redraw();clip('c_count');preload(Array.from({length:12},(_,i)=>'n_'+(i+1)*5));
   C.svg.addEventListener('click',async e=>{const g=e.target.closest('.num');if(!g)return;const k=+g.dataset.n;
-    if(k===n+1){n++;const mm=(n*5)%60;await C.animateTo(n===12?1:12,mm===0?0:mm,300);$('#dg').textContent=(n*5)+'분';ding();clip('n_'+n*5);C.hl=n<12?n+1:null;C.redraw();prog(n/12);
-      if(n===12){$('#dg').textContent='60분 = 1시간!';await sleep(800);await clip('c_hour');G.tot=0;setCTA('다 했어요 ▶',true,finish)}}
+    if(k===n+1){n++;const mm=(n*5)%60;await C.animateTo(n===12?1:12,mm===0?0:mm,300);$('#dg').textContent=(n*5)+'분';ding();const said=clip('n_'+n*5);C.hl=n<12?n+1:null;C.redraw();prog(n/12);
+      if(n===12){$('#dg').textContent='60분 = 1시간!';await said;await clip('c_hour');G.tot=0;setCTA('다 했어요 ▶',true,finish)}}
     else{buzz();wig(g)}});setCTA('숫자를 눌러요',false)}
 /* 5. daily routine */
 const DAY=[['🌅','일어나요',7,0,'아침','wake'],['🍳','아침밥을 먹어요',7,30,'아침','breakfast'],['🏫','유치원에 가요',9,0,'아침','school'],['🍚','점심을 먹어요',12,0,'낮','lunch'],['🛝','놀이터에서 놀아요',3,0,'오후','play'],['🍽️','저녁을 먹어요',6,30,'저녁','dinner'],['🛁','목욕해요',7,30,'저녁','bath'],['😴','잠을 자요',9,0,'밤','sleep']];
